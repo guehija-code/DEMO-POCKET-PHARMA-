@@ -1,0 +1,5484 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PocketPharma - Offisanté | Marketplace OTC</title>
+    
+    <!-- CDN externes -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    
+    <!-- CSS inline -->
+    <style>
+/* ============================================
+   VARIABLES GLOBALES ET RESET
+   ============================================ */
+:root {
+    --color-primary: #0066CC;
+    --color-primary-dark: #0052A3;
+    --color-primary-light: #E6F2FF;
+    --color-secondary: #00C853;
+    --color-danger: #F44336;
+    --color-warning: #FF9800;
+    --color-pharmacy: #2E7D32;
+    --color-laboratory: #7B1FA2;
+    --color-consumer: #0066CC;
+    
+    --color-text: #212121;
+    --color-text-light: #757575;
+    --color-border: #E0E0E0;
+    --color-bg: #F5F5F5;
+    --color-white: #FFFFFF;
+    
+    --shadow-sm: 0 2px 4px rgba(0,0,0,0.1);
+    --shadow-md: 0 4px 12px rgba(0,0,0,0.15);
+    --shadow-lg: 0 8px 24px rgba(0,0,0,0.2);
+    
+    --transition: all 0.3s ease;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background: var(--color-bg);
+    color: var(--color-text);
+    line-height: 1.6;
+}
+
+/* ============================================
+   SÉLECTEUR D'INTERFACE
+   ============================================ */
+.interface-selector {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    padding: 2rem;
+}
+
+.selector-container {
+    max-width: 1200px;
+    width: 100%;
+}
+
+.selector-header {
+    text-align: center;
+    color: white;
+    margin-bottom: 3rem;
+}
+
+.logo {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.75rem;
+    font-size: 2rem;
+    font-weight: 800;
+    margin-bottom: 1rem;
+}
+
+.logo i {
+    font-size: 2.5rem;
+}
+
+.selector-header h1 {
+    font-size: 2.5rem;
+    font-weight: 700;
+    margin-bottom: 0.5rem;
+}
+
+.selector-header p {
+    font-size: 1.2rem;
+    opacity: 0.9;
+}
+
+.interface-cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+    gap: 2rem;
+    margin-bottom: 2rem;
+}
+
+.interface-card {
+    background: white;
+    border-radius: 16px;
+    padding: 2rem;
+    text-align: center;
+    cursor: pointer;
+    transition: var(--transition);
+    box-shadow: var(--shadow-md);
+}
+
+.interface-card:hover {
+    transform: translateY(-8px);
+    box-shadow: var(--shadow-lg);
+}
+
+.card-icon {
+    width: 80px;
+    height: 80px;
+    margin: 0 auto 1.5rem;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 2rem;
+    color: white;
+}
+
+.card-icon.consumer {
+    background: linear-gradient(135deg, var(--color-consumer), #0052A3);
+}
+
+.card-icon.pharmacy {
+    background: linear-gradient(135deg, var(--color-pharmacy), #1B5E20);
+}
+
+.card-icon.laboratory {
+    background: linear-gradient(135deg, var(--color-laboratory), #4A148C);
+}
+
+.interface-card h3 {
+    font-size: 1.5rem;
+    margin-bottom: 0.75rem;
+    color: var(--color-text);
+}
+
+.interface-card p {
+    color: var(--color-text-light);
+    margin-bottom: 1.5rem;
+}
+
+.features-list {
+    list-style: none;
+    text-align: left;
+    margin-bottom: 1.5rem;
+}
+
+.features-list li {
+    padding: 0.5rem 0;
+    color: var(--color-text-light);
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.features-list i {
+    color: var(--color-secondary);
+}
+
+.btn-select {
+    width: 100%;
+    padding: 1rem;
+    background: var(--color-primary);
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: var(--transition);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+}
+
+.btn-select:hover {
+    background: var(--color-primary-dark);
+    transform: scale(1.02);
+}
+
+.demo-info {
+    background: rgba(255, 255, 255, 0.15);
+    backdrop-filter: blur(10px);
+    color: white;
+    padding: 1rem 1.5rem;
+    border-radius: 12px;
+    text-align: center;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 1rem;
+}
+
+.demo-info i {
+    font-size: 1.5rem;
+}
+
+/* ============================================
+   NAVBAR COMMUNE
+   ============================================ */
+.navbar {
+    background: white;
+    box-shadow: var(--shadow-sm);
+    position: sticky;
+    top: 0;
+    z-index: 1000;
+}
+
+.nav-container {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 1rem 2rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 2rem;
+}
+
+.nav-logo {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: var(--color-primary);
+}
+
+.nav-logo i {
+    font-size: 1.75rem;
+}
+
+.consumer-nav .nav-logo {
+    color: var(--color-consumer);
+}
+
+.pharmacy-nav .nav-logo {
+    color: var(--color-pharmacy);
+}
+
+.laboratory-nav .nav-logo {
+    color: var(--color-laboratory);
+}
+
+.nav-search {
+    flex: 1;
+    max-width: 600px;
+    position: relative;
+}
+
+.nav-search i {
+    position: absolute;
+    left: 1rem;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--color-text-light);
+}
+
+.nav-search input {
+    width: 100%;
+    padding: 0.75rem 1rem 0.75rem 3rem;
+    border: 2px solid var(--color-border);
+    border-radius: 24px;
+    font-size: 1rem;
+    transition: var(--transition);
+}
+
+.nav-search input:focus {
+    outline: none;
+    border-color: var(--color-primary);
+}
+
+.nav-actions {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+}
+
+.nav-btn {
+    padding: 0.75rem 1.25rem;
+    background: var(--color-primary-light);
+    color: var(--color-primary);
+    border: none;
+    border-radius: 8px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: var(--transition);
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    position: relative;
+}
+
+.nav-btn:hover {
+    background: var(--color-primary);
+    color: white;
+    transform: translateY(-2px);
+}
+
+.nav-info {
+    font-weight: 600;
+    color: var(--color-text);
+}
+
+.badge {
+    position: absolute;
+    top: -5px;
+    right: -5px;
+    background: var(--color-danger);
+    color: white;
+    border-radius: 50%;
+    width: 20px;
+    height: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.75rem;
+    font-weight: 700;
+}
+
+/* ============================================
+   INTERFACE CONSOMMATEUR
+   ============================================ */
+.consumer-content {
+    display: flex;
+    max-width: 1400px;
+    margin: 0 auto;
+    min-height: calc(100vh - 80px);
+}
+
+.filters-sidebar {
+    width: 280px;
+    background: white;
+    padding: 2rem;
+    box-shadow: var(--shadow-sm);
+}
+
+.filters-sidebar h3 {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 1.5rem;
+    color: var(--color-text);
+}
+
+.filter-section {
+    margin-bottom: 2rem;
+}
+
+.filter-section h4 {
+    margin-bottom: 1rem;
+    color: var(--color-text);
+    font-size: 0.9rem;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.distance-slider {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+}
+
+.distance-slider input {
+    flex: 1;
+}
+
+#distance-value {
+    font-weight: 600;
+    color: var(--color-primary);
+}
+
+.filter-options {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+}
+
+.filter-options label {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    cursor: pointer;
+    color: var(--color-text-light);
+}
+
+.filter-options input[type="checkbox"] {
+    width: 18px;
+    height: 18px;
+    cursor: pointer;
+}
+
+.switch {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    cursor: pointer;
+}
+
+.switch input {
+    display: none;
+}
+
+.slider-switch {
+    width: 48px;
+    height: 24px;
+    background: var(--color-border);
+    border-radius: 24px;
+    position: relative;
+    transition: var(--transition);
+}
+
+.slider-switch:before {
+    content: '';
+    position: absolute;
+    width: 20px;
+    height: 20px;
+    background: white;
+    border-radius: 50%;
+    top: 2px;
+    left: 2px;
+    transition: var(--transition);
+}
+
+.switch input:checked + .slider-switch {
+    background: var(--color-secondary);
+}
+
+.switch input:checked + .slider-switch:before {
+    transform: translateX(24px);
+}
+
+.btn-reset-filters {
+    width: 100%;
+    padding: 0.75rem;
+    background: var(--color-bg);
+    border: 2px solid var(--color-border);
+    border-radius: 8px;
+    color: var(--color-text);
+    font-weight: 600;
+    cursor: pointer;
+    transition: var(--transition);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+}
+
+.btn-reset-filters:hover {
+    background: var(--color-border);
+}
+
+.products-main {
+    flex: 1;
+    padding: 2rem;
+}
+
+.search-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 2rem;
+}
+
+.search-header h2 {
+    color: var(--color-text);
+}
+
+.view-options {
+    display: flex;
+    gap: 0.5rem;
+}
+
+.view-btn {
+    width: 40px;
+    height: 40px;
+    border: 2px solid var(--color-border);
+    background: white;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: var(--transition);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.view-btn.active,
+.view-btn:hover {
+    background: var(--color-primary);
+    color: white;
+    border-color: var(--color-primary);
+}
+
+.products-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 1.5rem;
+}
+
+.product-card {
+    background: white;
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: var(--shadow-sm);
+    transition: var(--transition);
+    cursor: pointer;
+}
+
+.product-card:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--shadow-md);
+}
+
+.product-image {
+    width: 100%;
+    height: 200px;
+    object-fit: contain;
+    background: var(--color-bg);
+    padding: 1rem;
+}
+
+.product-info {
+    padding: 1rem;
+}
+
+.product-category {
+    display: inline-block;
+    padding: 0.25rem 0.75rem;
+    background: var(--color-primary-light);
+    color: var(--color-primary);
+    border-radius: 12px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    margin-bottom: 0.5rem;
+}
+
+.product-name {
+    font-size: 1.1rem;
+    font-weight: 600;
+    margin-bottom: 0.5rem;
+    color: var(--color-text);
+}
+
+.product-description {
+    font-size: 0.9rem;
+    color: var(--color-text-light);
+    margin-bottom: 1rem;
+}
+
+.product-price {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: var(--color-primary);
+    margin-bottom: 0.5rem;
+}
+
+.product-availability {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--color-secondary);
+    margin-bottom: 1rem;
+}
+
+.product-availability.unavailable {
+    color: var(--color-danger);
+}
+
+.product-pharmacies {
+    font-size: 0.85rem;
+    color: var(--color-text-light);
+    margin-bottom: 1rem;
+}
+
+.btn-view-product {
+    width: 100%;
+    padding: 0.75rem;
+    background: var(--color-primary);
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: var(--transition);
+}
+
+.btn-view-product:hover {
+    background: var(--color-primary-dark);
+}
+
+/* ============================================
+   DASHBOARD PHARMACIE & LABORATOIRE
+   ============================================ */
+.pharmacy-content,
+.laboratory-content {
+    display: flex;
+    max-width: 1400px;
+    margin: 0 auto;
+    min-height: calc(100vh - 80px);
+}
+
+.dashboard-sidebar {
+    width: 250px;
+    background: white;
+    box-shadow: var(--shadow-sm);
+}
+
+.dashboard-nav {
+    padding: 1rem 0;
+}
+
+.nav-item {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 1rem 1.5rem;
+    color: var(--color-text-light);
+    text-decoration: none;
+    transition: var(--transition);
+    position: relative;
+}
+
+.nav-item:hover {
+    background: var(--color-bg);
+    color: var(--color-text);
+}
+
+.nav-item.active {
+    background: var(--color-primary-light);
+    color: var(--color-primary);
+    font-weight: 600;
+}
+
+.nav-item.active:before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 4px;
+    background: var(--color-primary);
+}
+
+.badge-notif {
+    margin-left: auto;
+    background: var(--color-danger);
+    color: white;
+    padding: 0.25rem 0.5rem;
+    border-radius: 12px;
+    font-size: 0.75rem;
+    font-weight: 700;
+}
+
+.dashboard-main {
+    flex: 1;
+    padding: 2rem;
+    background: var(--color-bg);
+}
+
+.dashboard-header {
+    margin-bottom: 2rem;
+}
+
+.dashboard-header h2 {
+    color: var(--color-text);
+    margin-bottom: 0.5rem;
+}
+
+.dashboard-stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 1.5rem;
+    margin-bottom: 2rem;
+}
+
+.stat-card {
+    background: white;
+    padding: 1.5rem;
+    border-radius: 12px;
+    box-shadow: var(--shadow-sm);
+}
+
+.stat-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 1rem;
+}
+
+.stat-icon {
+    width: 48px;
+    height: 48px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.5rem;
+    color: white;
+}
+
+.stat-icon.primary {
+    background: linear-gradient(135deg, var(--color-primary), var(--color-primary-dark));
+}
+
+.stat-icon.success {
+    background: linear-gradient(135deg, var(--color-secondary), #00A344);
+}
+
+.stat-icon.warning {
+    background: linear-gradient(135deg, var(--color-warning), #F57C00);
+}
+
+.stat-icon.danger {
+    background: linear-gradient(135deg, var(--color-danger), #D32F2F);
+}
+
+.stat-value {
+    font-size: 2rem;
+    font-weight: 700;
+    color: var(--color-text);
+}
+
+.stat-label {
+    color: var(--color-text-light);
+    font-size: 0.9rem;
+}
+
+.stat-change {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    padding: 0.25rem 0.5rem;
+    border-radius: 6px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    margin-top: 0.5rem;
+}
+
+.stat-change.positive {
+    background: #E8F5E9;
+    color: #2E7D32;
+}
+
+.stat-change.negative {
+    background: #FFEBEE;
+    color: #C62828;
+}
+
+.dashboard-section {
+    background: white;
+    border-radius: 12px;
+    padding: 2rem;
+    box-shadow: var(--shadow-sm);
+    margin-bottom: 2rem;
+}
+
+.section-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1.5rem;
+}
+
+.section-header h3 {
+    color: var(--color-text);
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.btn-action {
+    padding: 0.5rem 1rem;
+    background: var(--color-primary);
+    color: white;
+    border: none;
+    border-radius: 6px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: var(--transition);
+}
+
+.btn-action:hover {
+    background: var(--color-primary-dark);
+    transform: translateY(-2px);
+}
+
+/* ============================================
+   TABLES
+   ============================================ */
+.data-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.data-table th,
+.data-table td {
+    padding: 1rem;
+    text-align: left;
+    border-bottom: 1px solid var(--color-border);
+}
+
+.data-table th {
+    background: var(--color-bg);
+    font-weight: 600;
+    color: var(--color-text);
+}
+
+.data-table tr:hover {
+    background: var(--color-bg);
+}
+
+.status-badge {
+    display: inline-block;
+    padding: 0.25rem 0.75rem;
+    border-radius: 12px;
+    font-size: 0.85rem;
+    font-weight: 600;
+}
+
+.status-badge.pending {
+    background: #FFF3E0;
+    color: #E65100;
+}
+
+.status-badge.ready {
+    background: #E8F5E9;
+    color: #2E7D32;
+}
+
+.status-badge.completed {
+    background: #E3F2FD;
+    color: #1565C0;
+}
+
+.status-badge.active {
+    background: #E8F5E9;
+    color: #2E7D32;
+}
+
+.status-badge.inactive {
+    background: #FFEBEE;
+    color: #C62828;
+}
+
+/* ============================================
+   MODAL
+   ============================================ */
+.modal {
+    display: none;
+    position: fixed;
+    z-index: 2000;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.5);
+    backdrop-filter: blur(4px);
+}
+
+.modal-content {
+    background: white;
+    margin: 2rem auto;
+    padding: 0;
+    border-radius: 16px;
+    max-width: 900px;
+    max-height: 90vh;
+    overflow-y: auto;
+    box-shadow: var(--shadow-lg);
+    position: relative;
+}
+
+.close-modal {
+    position: absolute;
+    top: 1rem;
+    right: 1rem;
+    font-size: 2rem;
+    font-weight: 300;
+    color: var(--color-text-light);
+    cursor: pointer;
+    z-index: 10;
+    width: 40px;
+    height: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: white;
+    border-radius: 50%;
+    box-shadow: var(--shadow-sm);
+}
+
+.close-modal:hover {
+    color: var(--color-text);
+    background: var(--color-bg);
+}
+
+/* ============================================
+   CARTE LEAFLET
+   ============================================ */
+.map-container {
+    height: 500px;
+    border-radius: 12px;
+    overflow: hidden;
+    margin-bottom: 2rem;
+}
+
+/* ============================================
+   CHARTS
+   ============================================ */
+.chart-container {
+    height: 400px;
+    margin: 1rem 0;
+}
+
+/* ============================================
+   RESPONSIVE
+   ============================================ */
+@media (max-width: 1200px) {
+    .nav-container {
+        flex-wrap: wrap;
+    }
+    
+    .nav-search {
+        order: 3;
+        flex-basis: 100%;
+        max-width: 100%;
+        margin-top: 1rem;
+    }
+}
+
+@media (max-width: 768px) {
+    .interface-cards {
+        grid-template-columns: 1fr;
+    }
+    
+    .consumer-content,
+    .pharmacy-content,
+    .laboratory-content {
+        flex-direction: column;
+    }
+    
+    .filters-sidebar,
+    .dashboard-sidebar {
+        width: 100%;
+    }
+    
+    .products-grid {
+        grid-template-columns: 1fr;
+    }
+    
+    .dashboard-stats {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* ============================================
+   ANIMATIONS
+   ============================================ */
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.fade-in {
+    animation: fadeIn 0.5s ease;
+}
+
+/* ============================================
+   UTILITAIRES
+   ============================================ */
+.text-center {
+    text-align: center;
+}
+
+.mt-1 {
+    margin-top: 1rem;
+}
+
+.mb-1 {
+    margin-bottom: 1rem;
+}
+
+.mb-2 {
+    margin-bottom: 2rem;
+}
+
+.hidden {
+    display: none !important;
+}
+
+/* ============================================
+   NOTIFICATIONS
+   ============================================ */
+.notification {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    background: white;
+    padding: 1rem 1.5rem;
+    border-radius: 12px;
+    box-shadow: var(--shadow-lg);
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    z-index: 3000;
+    animation: slideInRight 0.3s ease;
+    transition: opacity 0.3s ease;
+}
+
+.notification-success {
+    border-left: 4px solid var(--color-secondary);
+}
+
+.notification-success i {
+    color: var(--color-secondary);
+    font-size: 1.5rem;
+}
+
+.notification-info {
+    border-left: 4px solid var(--color-primary);
+}
+
+.notification-info i {
+    color: var(--color-primary);
+    font-size: 1.5rem;
+}
+
+@keyframes slideInRight {
+    from {
+        transform: translateX(400px);
+        opacity: 0;
+    }
+    to {
+        transform: translateX(0);
+        opacity: 1;
+    }
+}
+
+/* ============================================
+   ADDITIONAL COMPONENTS FOR DASHBOARDS
+   ============================================ */
+.no-results,
+.empty-cart,
+.no-pharmacies {
+    text-align: center;
+    padding: 4rem 2rem;
+    color: var(--color-text-light);
+}
+
+.no-results i,
+.empty-cart i {
+    color: var(--color-border);
+    margin-bottom: 1rem;
+}
+
+.no-results h3,
+.empty-cart h3 {
+    color: var(--color-text);
+    margin-bottom: 0.5rem;
+}
+
+/* Product detail modal */
+.product-detail {
+    padding: 2rem;
+}
+
+.product-detail-header {
+    display: flex;
+    gap: 2rem;
+    margin-bottom: 2rem;
+    padding-bottom: 2rem;
+    border-bottom: 2px solid var(--color-border);
+}
+
+.product-detail-header img {
+    width: 300px;
+    height: 300px;
+    object-fit: contain;
+    background: var(--color-bg);
+    border-radius: 12px;
+}
+
+.product-detail-info {
+    flex: 1;
+}
+
+.product-detail-price {
+    font-size: 2rem;
+    font-weight: 700;
+    color: var(--color-primary);
+    margin-top: 1rem;
+}
+
+.product-laboratory {
+    color: var(--color-text-light);
+    margin: 0.5rem 0;
+}
+
+.product-pharmacies-section,
+.recommendations-section {
+    margin-top: 2rem;
+}
+
+.product-pharmacies-section h3,
+.recommendations-section h3 {
+    margin-bottom: 1.5rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.pharmacies-list {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+.pharmacy-card {
+    background: var(--color-bg);
+    border-radius: 12px;
+    padding: 1.5rem;
+    border: 2px solid var(--color-border);
+    transition: var(--transition);
+}
+
+.pharmacy-card:hover {
+    border-color: var(--color-primary);
+    box-shadow: var(--shadow-md);
+}
+
+.pharmacy-card-header {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 1rem;
+}
+
+.pharmacy-card-header h4 {
+    color: var(--color-text);
+    margin-bottom: 0.5rem;
+}
+
+.pharmacy-address {
+    color: var(--color-text-light);
+    font-size: 0.9rem;
+}
+
+.pharmacy-distance {
+    color: var(--color-primary);
+    font-weight: 600;
+    font-size: 0.9rem;
+    margin-top: 0.25rem;
+}
+
+.pharmacy-stock {
+    text-align: right;
+}
+
+.stock-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    background: var(--color-secondary);
+    color: white;
+    padding: 0.5rem 1rem;
+    border-radius: 24px;
+    font-weight: 600;
+}
+
+.pharmacy-card-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--color-border);
+}
+
+.pharmacy-info {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+    font-size: 0.85rem;
+    color: var(--color-text-light);
+}
+
+.pharmacy-info span {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+}
+
+.recommendations-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 1rem;
+}
+
+.recommendation-card {
+    background: white;
+    border-radius: 12px;
+    padding: 1rem;
+    cursor: pointer;
+    transition: var(--transition);
+    border: 2px solid var(--color-border);
+}
+
+.recommendation-card:hover {
+    border-color: var(--color-primary);
+    transform: translateY(-4px);
+    box-shadow: var(--shadow-md);
+}
+
+.recommendation-card img {
+    width: 100%;
+    height: 150px;
+    object-fit: contain;
+    background: var(--color-bg);
+    border-radius: 8px;
+    margin-bottom: 0.75rem;
+}
+
+.recommendation-card h4 {
+    font-size: 0.95rem;
+    margin-bottom: 0.5rem;
+    color: var(--color-text);
+}
+
+.rec-price {
+    font-weight: 700;
+    color: var(--color-primary);
+    margin-bottom: 0.25rem;
+}
+
+.rec-availability {
+    font-size: 0.85rem;
+    color: var(--color-text-light);
+}
+
+/* Cart modal */
+.cart-content {
+    padding: 2rem;
+}
+
+.cart-content h2 {
+    margin-bottom: 2rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.cart-pharmacy-group {
+    margin-bottom: 2rem;
+    padding-bottom: 2rem;
+    border-bottom: 2px solid var(--color-border);
+}
+
+.cart-pharmacy-group h3 {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 0.5rem;
+}
+
+.cart-pharmacy-address {
+    color: var(--color-text-light);
+    font-size: 0.9rem;
+    margin-bottom: 1rem;
+}
+
+.cart-items {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+.cart-item {
+    display: grid;
+    grid-template-columns: 80px 1fr auto auto;
+    gap: 1rem;
+    align-items: center;
+    padding: 1rem;
+    background: var(--color-bg);
+    border-radius: 8px;
+}
+
+.cart-item img {
+    width: 80px;
+    height: 80px;
+    object-fit: contain;
+    background: white;
+    border-radius: 8px;
+}
+
+.cart-item-info h4 {
+    margin-bottom: 0.25rem;
+}
+
+.cart-item-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.cart-item-actions button {
+    width: 32px;
+    height: 32px;
+    border: none;
+    background: white;
+    border-radius: 6px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: var(--transition);
+}
+
+.cart-item-actions button:hover {
+    background: var(--color-primary);
+    color: white;
+}
+
+.cart-item-actions .btn-remove:hover {
+    background: var(--color-danger);
+}
+
+.cart-item-total {
+    font-weight: 700;
+    font-size: 1.1rem;
+    color: var(--color-primary);
+}
+
+.cart-summary {
+    background: var(--color-primary-light);
+    padding: 1.5rem;
+    border-radius: 12px;
+    margin-top: 2rem;
+}
+
+.cart-total {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1rem;
+    font-size: 1.25rem;
+}
+
+.btn-checkout {
+    width: 100%;
+    padding: 1rem;
+    font-size: 1.1rem;
+}
+
+/* Orders */
+.orders-tabs {
+    display: flex;
+    gap: 0.5rem;
+    margin-bottom: 2rem;
+    flex-wrap: wrap;
+}
+
+.tab-btn {
+    padding: 0.75rem 1.5rem;
+    background: white;
+    border: 2px solid var(--color-border);
+    border-radius: 8px;
+    cursor: pointer;
+    transition: var(--transition);
+    font-weight: 600;
+}
+
+.tab-btn.active {
+    background: var(--color-primary);
+    color: white;
+    border-color: var(--color-primary);
+}
+
+.tab-btn:hover:not(.active) {
+    background: var(--color-bg);
+}
+
+.orders-list {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+.order-card {
+    background: white;
+    border-radius: 12px;
+    padding: 1.5rem;
+    box-shadow: var(--shadow-sm);
+}
+
+.order-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 1rem;
+}
+
+.order-time {
+    color: var(--color-text-light);
+    font-size: 0.9rem;
+    margin-top: 0.25rem;
+}
+
+.order-customer {
+    display: flex;
+    gap: 2rem;
+    margin-bottom: 1rem;
+    padding: 1rem;
+    background: var(--color-bg);
+    border-radius: 8px;
+}
+
+.customer-info {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.9rem;
+}
+
+.order-products {
+    margin: 1rem 0;
+    padding: 1rem;
+    background: var(--color-bg);
+    border-radius: 8px;
+}
+
+.order-product-item {
+    display: flex;
+    justify-content: space-between;
+    padding: 0.5rem 0;
+    border-bottom: 1px solid var(--color-border);
+}
+
+.order-product-item:last-child {
+    border-bottom: none;
+}
+
+.order-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 1rem;
+    padding-top: 1rem;
+    border-top: 2px solid var(--color-border);
+}
+
+.order-actions {
+    display: flex;
+    gap: 0.5rem;
+}
+
+.btn-secondary {
+    padding: 0.5rem 1rem;
+    background: white;
+    color: var(--color-primary);
+    border: 2px solid var(--color-primary);
+    border-radius: 6px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: var(--transition);
+}
+
+.btn-secondary:hover {
+    background: var(--color-primary-light);
+}
+
+/* Stock management */
+.stock-filters {
+    display: flex;
+    gap: 1rem;
+    margin-bottom: 2rem;
+}
+
+.stock-filters input,
+.stock-filters select {
+    padding: 0.75rem;
+    border: 2px solid var(--color-border);
+    border-radius: 8px;
+    font-size: 1rem;
+}
+
+.stock-filters input {
+    flex: 1;
+}
+
+.btn-small {
+    padding: 0.5rem;
+    background: var(--color-primary-light);
+    color: var(--color-primary);
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: var(--transition);
+}
+
+.btn-small:hover {
+    background: var(--color-primary);
+    color: white;
+}
+
+.out-of-stock {
+    background: #FFEBEE !important;
+}
+
+.low-stock {
+    background: #FFF3E0 !important;
+}
+
+/* Settings form */
+.settings-form {
+    max-width: 600px;
+}
+
+.form-group {
+    margin-bottom: 1.5rem;
+}
+
+.form-group label {
+    display: block;
+    font-weight: 600;
+    margin-bottom: 0.5rem;
+    color: var(--color-text);
+}
+
+.form-input {
+    width: 100%;
+    padding: 0.75rem;
+    border: 2px solid var(--color-border);
+    border-radius: 8px;
+    font-size: 1rem;
+    transition: var(--transition);
+}
+
+.form-input:focus {
+    outline: none;
+    border-color: var(--color-primary);
+}
+
+.form-input:disabled {
+    background: var(--color-bg);
+    color: var(--color-text-light);
+}
+
+.settings-actions {
+    margin-top: 2rem;
+    padding-top: 2rem;
+    border-top: 2px solid var(--color-border);
+}
+
+/* Laboratory specific */
+.campaigns-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 2rem;
+    padding: 1.5rem;
+    background: white;
+    border-radius: 12px;
+    box-shadow: var(--shadow-sm);
+}
+
+.campaigns-stats {
+    display: flex;
+    gap: 3rem;
+}
+
+.campaign-stat {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+}
+
+.campaign-stat i {
+    font-size: 2rem;
+    color: var(--color-primary);
+}
+
+.campaign-stat strong {
+    display: block;
+    font-size: 1.5rem;
+    color: var(--color-text);
+}
+
+.campaign-stat span {
+    display: block;
+    color: var(--color-text-light);
+    font-size: 0.9rem;
+}
+
+.campaigns-list {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+}
+
+.campaign-card {
+    background: white;
+    border-radius: 12px;
+    padding: 2rem;
+    box-shadow: var(--shadow-sm);
+}
+
+.campaign-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 1rem;
+}
+
+.campaign-status {
+    margin-left: 1rem;
+}
+
+.campaign-dates {
+    display: flex;
+    gap: 2rem;
+    margin: 1rem 0;
+    color: var(--color-text-light);
+    font-size: 0.9rem;
+}
+
+.campaign-products,
+.campaign-zones {
+    margin: 1rem 0;
+    color: var(--color-text-light);
+}
+
+.zone-badge {
+    display: inline-block;
+    padding: 0.25rem 0.75rem;
+    background: var(--color-primary-light);
+    color: var(--color-primary);
+    border-radius: 12px;
+    font-size: 0.85rem;
+    margin-right: 0.5rem;
+}
+
+.campaign-performance {
+    margin: 1.5rem 0;
+    padding: 1.5rem;
+    background: var(--color-bg);
+    border-radius: 8px;
+}
+
+.performance-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 1.5rem;
+    margin-bottom: 1.5rem;
+}
+
+.performance-metric {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.performance-metric i {
+    font-size: 1.5rem;
+    color: var(--color-primary);
+}
+
+.performance-metric strong {
+    display: block;
+    font-size: 1.25rem;
+}
+
+.performance-metric span {
+    display: block;
+    color: var(--color-text-light);
+    font-size: 0.85rem;
+}
+
+.budget-progress {
+    margin-top: 1rem;
+}
+
+.budget-info {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 0.5rem;
+    font-size: 0.9rem;
+}
+
+.progress-bar {
+    height: 8px;
+    background: var(--color-border);
+    border-radius: 4px;
+    overflow: hidden;
+}
+
+.progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--color-primary), var(--color-secondary));
+    transition: width 0.3s ease;
+}
+
+.campaign-actions {
+    display: flex;
+    gap: 0.5rem;
+    margin-top: 1.5rem;
+}
+
+.completed-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.5rem 1rem;
+    background: var(--color-secondary);
+    color: white;
+    border-radius: 24px;
+    font-weight: 600;
+}
+
+/* Map specific */
+.map-legend {
+    display: flex;
+    gap: 2rem;
+    margin-top: 1rem;
+    padding: 1rem;
+    background: white;
+    border-radius: 8px;
+}
+
+.legend-item {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.9rem;
+}
+
+.legend-marker {
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    border: 2px solid white;
+    box-shadow: var(--shadow-sm);
+}
+
+.legend-marker.high-stock {
+    background: #4CAF50;
+}
+
+.legend-marker.medium-stock {
+    background: #FF9800;
+}
+
+.legend-marker.low-stock {
+    background: #F44336;
+}
+
+.marker-popup h4 {
+    margin-bottom: 0.5rem;
+}
+
+.marker-popup p {
+    margin: 0.25rem 0;
+    font-size: 0.9rem;
+}
+
+.potential-badge {
+    display: inline-block;
+    padding: 0.25rem 0.75rem;
+    border-radius: 12px;
+    font-size: 0.85rem;
+    font-weight: 600;
+}
+
+.potential-badge.high {
+    background: #E8F5E9;
+    color: #2E7D32;
+}
+
+.potential-badge.medium {
+    background: #FFF3E0;
+    color: #E65100;
+}
+
+.potential-badge.low {
+    background: #FFEBEE;
+    color: #C62828;
+}
+
+.potential-zones-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 1.5rem;
+}
+
+.potential-zone-card {
+    background: white;
+    padding: 1.5rem;
+    border-radius: 12px;
+    box-shadow: var(--shadow-sm);
+}
+
+.potential-zone-card h4 {
+    margin-bottom: 1rem;
+    color: var(--color-primary);
+}
+
+.zone-stats {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    margin-bottom: 1.5rem;
+}
+
+.zone-stat {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    color: var(--color-text-light);
+}
+
+.products-grid-lab {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 1.5rem;
+}
+
+.product-card-lab {
+    background: white;
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: var(--shadow-sm);
+    transition: var(--transition);
+}
+
+.product-card-lab:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--shadow-md);
+}
+
+.product-card-lab img {
+    width: 100%;
+    height: 200px;
+    object-fit: contain;
+    background: var(--color-bg);
+    padding: 1rem;
+}
+
+.product-card-content {
+    padding: 1.5rem;
+}
+
+.product-card-content h4 {
+    margin-bottom: 0.5rem;
+}
+
+.product-metrics {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1rem;
+    margin: 1.5rem 0;
+}
+
+.metric {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.metric i {
+    color: var(--color-primary);
+}
+
+.metric strong {
+    display: block;
+    font-size: 1.1rem;
+}
+
+.metric span {
+    display: block;
+    color: var(--color-text-light);
+    font-size: 0.85rem;
+}
+
+.top-product-item {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 1rem;
+    background: white;
+    border-radius: 8px;
+    margin-bottom: 0.75rem;
+}
+
+.rank {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: var(--color-primary);
+    width: 40px;
+    text-align: center;
+}
+
+.top-product-item img {
+    width: 60px;
+    height: 60px;
+    object-fit: contain;
+    background: var(--color-bg);
+    border-radius: 8px;
+}
+
+.top-product-info {
+    flex: 1;
+}
+
+.top-product-info h4 {
+    margin-bottom: 0.25rem;
+}
+
+.top-product-info p {
+    color: var(--color-text-light);
+    font-size: 0.9rem;
+}
+
+.top-product-growth {
+    color: var(--color-secondary);
+    font-weight: 700;
+}
+
+.no-alerts {
+    text-align: center;
+    padding: 2rem;
+    color: var(--color-secondary);
+}
+
+.alert-row {
+    background: #FFF3E0;
+}
+
+.text-danger {
+    color: var(--color-danger);
+}    </style>
+</head>
+<body>
+    <!-- Sélecteur d'interface -->
+    <div id="interface-selector" class="interface-selector">
+        <div class="selector-container">
+            <div class="selector-header">
+                <div class="logo">
+                    <i class="fas fa-pills"></i>
+                    <span>PocketPharma</span>
+                </div>
+                <h1>Choisissez votre interface</h1>
+                <p>Démo complète de la marketplace Offisanté</p>
+            </div>
+            
+            <div class="interface-cards">
+                <div class="interface-card" onclick="selectInterface('consumer')">
+                    <div class="card-icon consumer">
+                        <i class="fas fa-shopping-basket"></i>
+                    </div>
+                    <h3>Consommateur</h3>
+                    <p>Rechercher des produits OTC disponibles près de chez vous</p>
+                    <ul class="features-list">
+                        <li><i class="fas fa-check"></i> Géolocalisation en temps réel</li>
+                        <li><i class="fas fa-check"></i> Stock disponible immédiatement</li>
+                        <li><i class="fas fa-check"></i> Click & Collect</li>
+                    </ul>
+                    <button class="btn-select">Accéder <i class="fas fa-arrow-right"></i></button>
+                </div>
+
+                <div class="interface-card" onclick="selectInterface('pharmacy')">
+                    <div class="card-icon pharmacy">
+                        <i class="fas fa-clinic-medical"></i>
+                    </div>
+                    <h3>Pharmacie</h3>
+                    <p>Gérez votre stock et vos commandes en ligne</p>
+                    <ul class="features-list">
+                        <li><i class="fas fa-check"></i> Dashboard analytique</li>
+                        <li><i class="fas fa-check"></i> Synchronisation stock</li>
+                        <li><i class="fas fa-check"></i> Gestion commandes</li>
+                    </ul>
+                    <button class="btn-select">Accéder <i class="fas fa-arrow-right"></i></button>
+                </div>
+
+                <div class="interface-card" onclick="selectInterface('laboratory')">
+                    <div class="card-icon laboratory">
+                        <i class="fas fa-flask"></i>
+                    </div>
+                    <h3>Laboratoire</h3>
+                    <p>Analytics et activations marketing géolocalisées</p>
+                    <ul class="features-list">
+                        <li><i class="fas fa-check"></i> Données terrain temps réel</li>
+                        <li><i class="fas fa-check"></i> Carte interactive des stocks</li>
+                        <li><i class="fas fa-check"></i> Campagnes ciblées</li>
+                    </ul>
+                    <button class="btn-select">Accéder <i class="fas fa-arrow-right"></i></button>
+                </div>
+            </div>
+
+            <div class="demo-info">
+                <i class="fas fa-info-circle"></i>
+                <p><strong>Mode Démo :</strong> Cette version contient des données de démonstration réalistes pour présentation.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Interface Consommateur -->
+    <div id="consumer-interface" class="interface-container" style="display: none;">
+        <nav class="navbar consumer-nav">
+            <div class="nav-container">
+                <div class="nav-logo">
+                    <i class="fas fa-pills"></i>
+                    <span>Offisanté</span>
+                </div>
+                <div class="nav-search">
+                    <i class="fas fa-search"></i>
+                    <input type="text" id="search-input" placeholder="Rechercher un produit OTC...">
+                </div>
+                <div class="nav-actions">
+                    <button class="nav-btn" id="location-btn">
+                        <i class="fas fa-map-marker-alt"></i>
+                        <span id="location-text">Ma position</span>
+                    </button>
+                    <button class="nav-btn" id="cart-btn">
+                        <i class="fas fa-shopping-cart"></i>
+                        <span class="badge" id="cart-count">0</span>
+                    </button>
+                    <button class="nav-btn" onclick="selectInterface('selector')">
+                        <i class="fas fa-home"></i>
+                    </button>
+                </div>
+            </div>
+        </nav>
+
+        <div class="consumer-content">
+            <aside class="filters-sidebar">
+                <h3><i class="fas fa-filter"></i> Filtres</h3>
+                
+                <div class="filter-section">
+                    <h4>Distance</h4>
+                    <div class="distance-slider">
+                        <input type="range" id="distance-range" min="1" max="20" value="5">
+                        <span id="distance-value">5 km</span>
+                    </div>
+                </div>
+
+                <div class="filter-section">
+                    <h4>Catégories</h4>
+                    <div class="filter-options">
+                        <label><input type="checkbox" class="category-filter" value="all" checked> Toutes</label>
+                        <label><input type="checkbox" class="category-filter" value="antidouleur"> Antidouleur</label>
+                        <label><input type="checkbox" class="category-filter" value="vitamine"> Vitamines</label>
+                        <label><input type="checkbox" class="category-filter" value="digestif"> Digestif</label>
+                        <label><input type="checkbox" class="category-filter" value="respiratoire"> Respiratoire</label>
+                        <label><input type="checkbox" class="category-filter" value="dermatologie"> Dermatologie</label>
+                    </div>
+                </div>
+
+                <div class="filter-section">
+                    <h4>Disponibilité</h4>
+                    <label class="switch">
+                        <input type="checkbox" id="available-only" checked>
+                        <span class="slider-switch"></span>
+                        <span>Disponible immédiatement</span>
+                    </label>
+                </div>
+
+                <button class="btn-reset-filters">
+                    <i class="fas fa-redo"></i> Réinitialiser
+                </button>
+            </aside>
+
+            <main class="products-main">
+                <div class="search-header">
+                    <h2 id="search-title">Produits disponibles près de vous</h2>
+                    <div class="view-options">
+                        <button class="view-btn active" data-view="grid"><i class="fas fa-th"></i></button>
+                        <button class="view-btn" data-view="list"><i class="fas fa-list"></i></button>
+                    </div>
+                </div>
+
+                <div id="products-container" class="products-grid">
+                    <!-- Les produits seront chargés ici dynamiquement -->
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <!-- Interface Pharmacie -->
+    <div id="pharmacy-interface" class="interface-container" style="display: none;">
+        <nav class="navbar pharmacy-nav">
+            <div class="nav-container">
+                <div class="nav-logo">
+                    <i class="fas fa-clinic-medical"></i>
+                    <span>Dashboard Pharmacie</span>
+                </div>
+                <div class="nav-info">
+                    <span id="pharmacy-name">Pharmacie Centrale</span>
+                </div>
+                <div class="nav-actions">
+                    <button class="nav-btn" id="sync-btn">
+                        <i class="fas fa-sync"></i>
+                        <span>Synchro Stock</span>
+                    </button>
+                    <button class="nav-btn" onclick="selectInterface('selector')">
+                        <i class="fas fa-home"></i>
+                    </button>
+                </div>
+            </div>
+        </nav>
+
+        <div class="pharmacy-content">
+            <aside class="dashboard-sidebar">
+                <nav class="dashboard-nav">
+                    <a href="#" class="nav-item active" data-section="overview">
+                        <i class="fas fa-chart-line"></i>
+                        <span>Vue d'ensemble</span>
+                    </a>
+                    <a href="#" class="nav-item" data-section="orders">
+                        <i class="fas fa-shopping-bag"></i>
+                        <span>Commandes</span>
+                        <span class="badge-notif">3</span>
+                    </a>
+                    <a href="#" class="nav-item" data-section="stock">
+                        <i class="fas fa-boxes"></i>
+                        <span>Gestion Stock</span>
+                    </a>
+                    <a href="#" class="nav-item" data-section="analytics">
+                        <i class="fas fa-chart-bar"></i>
+                        <span>Analytics</span>
+                    </a>
+                    <a href="#" class="nav-item" data-section="settings">
+                        <i class="fas fa-cog"></i>
+                        <span>Paramètres</span>
+                    </a>
+                </nav>
+            </aside>
+
+            <main class="dashboard-main">
+                <!-- Le contenu du dashboard sera chargé ici -->
+                <div id="dashboard-content"></div>
+            </main>
+        </div>
+    </div>
+
+    <!-- Interface Laboratoire -->
+    <div id="laboratory-interface" class="interface-container" style="display: none;">
+        <nav class="navbar laboratory-nav">
+            <div class="nav-container">
+                <div class="nav-logo">
+                    <i class="fas fa-flask"></i>
+                    <span>Dashboard Laboratoire</span>
+                </div>
+                <div class="nav-info">
+                    <span id="laboratory-name">Laboratoire PharmaCorp</span>
+                </div>
+                <div class="nav-actions">
+                    <button class="nav-btn" id="refresh-data-btn">
+                        <i class="fas fa-sync"></i>
+                        <span>Actualiser</span>
+                    </button>
+                    <button class="nav-btn" onclick="selectInterface('selector')">
+                        <i class="fas fa-home"></i>
+                    </button>
+                </div>
+            </div>
+        </nav>
+
+        <div class="laboratory-content">
+            <aside class="dashboard-sidebar">
+                <nav class="dashboard-nav">
+                    <a href="#" class="nav-item active" data-section="overview-lab">
+                        <i class="fas fa-chart-line"></i>
+                        <span>Vue d'ensemble</span>
+                    </a>
+                    <a href="#" class="nav-item" data-section="distribution">
+                        <i class="fas fa-map-marked-alt"></i>
+                        <span>Distribution Stock</span>
+                    </a>
+                    <a href="#" class="nav-item" data-section="campaigns">
+                        <i class="fas fa-bullhorn"></i>
+                        <span>Campagnes</span>
+                    </a>
+                    <a href="#" class="nav-item" data-section="products-lab">
+                        <i class="fas fa-capsules"></i>
+                        <span>Mes Produits</span>
+                    </a>
+                    <a href="#" class="nav-item" data-section="analytics-lab">
+                        <i class="fas fa-chart-pie"></i>
+                        <span>Analytics Avancées</span>
+                    </a>
+                </nav>
+            </aside>
+
+            <main class="dashboard-main">
+                <div id="laboratory-content"></div>
+            </main>
+        </div>
+    </div>
+
+    <!-- Modal Produit -->
+    <div id="product-modal" class="modal">
+        <div class="modal-content">
+            <span class="close-modal">&times;</span>
+            <div id="modal-body"></div>
+        </div>
+    </div>
+
+    <!-- Modal Panier -->
+    <div id="cart-modal" class="modal">
+        <div class="modal-content">
+            <span class="close-modal">&times;</span>
+            <div id="cart-modal-body"></div>
+        </div>
+    </div>
+
+    <script src="js/data.js"></script>
+    <script src="js/matching.js"></script>
+    <script src="js/consumer.js"></script>
+    <script src="js/pharmacy.js"></script>
+    <script src="js/laboratory.js"></script>
+    <script src="js/main.js"></script>
+</body>
+</html>
+
+    <!-- JavaScript inline -->
+    <script>
+// ============================================
+// DONNÉES DE DÉMONSTRATION
+// ============================================
+
+// Position par défaut (Paris centre)
+const DEFAULT_POSITION = { lat: 48.8566, lng: 2.3522 };
+
+// Pharmacies (avec positions réelles autour de Paris)
+const PHARMACIES = [
+    {
+        id: 'ph1',
+        name: 'Pharmacie Centrale',
+        address: '45 Rue de Rivoli, 75001 Paris',
+        position: { lat: 48.8606, lng: 2.3376 },
+        phone: '01 42 60 22 33',
+        hours: '8h-20h Lun-Sam',
+        rating: 4.5,
+        reviews: 142,
+        lgos: ['Winpharma'],
+        lastSync: new Date().toISOString()
+    },
+    {
+        id: 'ph2',
+        name: 'Pharmacie du Marais',
+        address: '28 Rue des Francs Bourgeois, 75003 Paris',
+        position: { lat: 48.8580, lng: 2.3626 },
+        phone: '01 48 87 12 45',
+        hours: '9h-19h30 Lun-Sam',
+        rating: 4.8,
+        reviews: 98,
+        lgos: ['LGPI'],
+        lastSync: new Date().toISOString()
+    },
+    {
+        id: 'ph3',
+        name: 'Pharmacie Saint-Germain',
+        address: '15 Boulevard Saint-Germain, 75005 Paris',
+        position: { lat: 48.8527, lng: 2.3479 },
+        phone: '01 43 26 78 90',
+        hours: '8h30-20h Lun-Sam',
+        rating: 4.6,
+        reviews: 156,
+        lgos: ['Pharmagest'],
+        lastSync: new Date().toISOString()
+    },
+    {
+        id: 'ph4',
+        name: 'Pharmacie Montparnasse',
+        address: '52 Rue du Départ, 75014 Paris',
+        position: { lat: 48.8420, lng: 2.3220 },
+        phone: '01 43 20 45 67',
+        hours: '8h-21h Lun-Dim',
+        rating: 4.3,
+        reviews: 87,
+        lgos: ['Smart RX'],
+        lastSync: new Date().toISOString()
+    },
+    {
+        id: 'ph5',
+        name: 'Pharmacie Bastille',
+        address: '12 Place de la Bastille, 75011 Paris',
+        position: { lat: 48.8532, lng: 2.3690 },
+        phone: '01 48 05 32 11',
+        hours: '9h-19h Lun-Sam',
+        rating: 4.7,
+        reviews: 201,
+        lgos: ['Winpharma'],
+        lastSync: new Date().toISOString()
+    },
+    {
+        id: 'ph6',
+        name: 'Pharmacie Champs-Élysées',
+        address: '84 Avenue des Champs-Élysées, 75008 Paris',
+        position: { lat: 48.8704, lng: 2.3055 },
+        phone: '01 42 25 18 90',
+        hours: '8h-22h Lun-Dim',
+        rating: 4.4,
+        reviews: 173,
+        lgos: ['LGPI'],
+        lastSync: new Date().toISOString()
+    }
+];
+
+// Produits OTC avec images
+const PRODUCTS = [
+    {
+        id: 'p1',
+        name: 'Doliprane 1000mg',
+        category: 'antidouleur',
+        laboratory: 'Sanofi',
+        description: 'Traitement symptomatique de la fièvre et des douleurs d\'intensité légère à modérée',
+        price: 2.95,
+        image: 'https://images.unsplash.com/photo-1584308666744-24d5c474f2ae?w=400',
+        ean: '3400930000000',
+        stock: [
+            { pharmacyId: 'ph1', quantity: 45, lastUpdate: new Date() },
+            { pharmacyId: 'ph2', quantity: 32, lastUpdate: new Date() },
+            { pharmacyId: 'ph3', quantity: 67, lastUpdate: new Date() },
+            { pharmacyId: 'ph4', quantity: 23, lastUpdate: new Date() },
+            { pharmacyId: 'ph5', quantity: 89, lastUpdate: new Date() },
+            { pharmacyId: 'ph6', quantity: 12, lastUpdate: new Date() }
+        ]
+    },
+    {
+        id: 'p2',
+        name: 'Vitamine C Upsa 1000mg',
+        category: 'vitamine',
+        laboratory: 'UPSA',
+        description: 'Vitamine C effervescente pour la fatigue passagère',
+        price: 5.90,
+        image: 'https://images.unsplash.com/photo-1550572017-4950f5d9f4e6?w=400',
+        ean: '3400930000001',
+        stock: [
+            { pharmacyId: 'ph1', quantity: 28, lastUpdate: new Date() },
+            { pharmacyId: 'ph2', quantity: 15, lastUpdate: new Date() },
+            { pharmacyId: 'ph3', quantity: 42, lastUpdate: new Date() },
+            { pharmacyId: 'ph4', quantity: 31, lastUpdate: new Date() },
+            { pharmacyId: 'ph6', quantity: 19, lastUpdate: new Date() }
+        ]
+    },
+    {
+        id: 'p3',
+        name: 'Gaviscon Menthe',
+        category: 'digestif',
+        laboratory: 'Reckitt Benckiser',
+        description: 'Traitement des remontées acides et brûlures d\'estomac',
+        price: 7.50,
+        image: 'https://images.unsplash.com/photo-1471864190281-a93a3070b6de?w=400',
+        ean: '3400930000002',
+        stock: [
+            { pharmacyId: 'ph1', quantity: 18, lastUpdate: new Date() },
+            { pharmacyId: 'ph3', quantity: 25, lastUpdate: new Date() },
+            { pharmacyId: 'ph4', quantity: 9, lastUpdate: new Date() },
+            { pharmacyId: 'ph5', quantity: 34, lastUpdate: new Date() },
+            { pharmacyId: 'ph6', quantity: 21, lastUpdate: new Date() }
+        ]
+    },
+    {
+        id: 'p4',
+        name: 'Humex Rhume',
+        category: 'respiratoire',
+        laboratory: 'Urgo',
+        description: 'Traitement du rhume chez l\'adulte',
+        price: 6.20,
+        image: 'https://images.unsplash.com/photo-1587854692152-cbe660dbde88?w=400',
+        ean: '3400930000003',
+        stock: [
+            { pharmacyId: 'ph1', quantity: 52, lastUpdate: new Date() },
+            { pharmacyId: 'ph2', quantity: 38, lastUpdate: new Date() },
+            { pharmacyId: 'ph3', quantity: 29, lastUpdate: new Date() },
+            { pharmacyId: 'ph4', quantity: 44, lastUpdate: new Date() },
+            { pharmacyId: 'ph5', quantity: 16, lastUpdate: new Date() },
+            { pharmacyId: 'ph6', quantity: 27, lastUpdate: new Date() }
+        ]
+    },
+    {
+        id: 'p5',
+        name: 'Biafine Emulsion',
+        category: 'dermatologie',
+        laboratory: 'Johnson & Johnson',
+        description: 'Traitement des brûlures superficielles et érythèmes',
+        price: 9.80,
+        image: 'https://images.unsplash.com/photo-1556228841-4b6f53632152?w=400',
+        ean: '3400930000004',
+        stock: [
+            { pharmacyId: 'ph1', quantity: 14, lastUpdate: new Date() },
+            { pharmacyId: 'ph2', quantity: 22, lastUpdate: new Date() },
+            { pharmacyId: 'ph3', quantity: 31, lastUpdate: new Date() },
+            { pharmacyId: 'ph5', quantity: 8, lastUpdate: new Date() },
+            { pharmacyId: 'ph6', quantity: 18, lastUpdate: new Date() }
+        ]
+    },
+    {
+        id: 'p6',
+        name: 'Advil 400mg',
+        category: 'antidouleur',
+        laboratory: 'Pfizer',
+        description: 'Anti-inflammatoire non stéroïdien',
+        price: 4.50,
+        image: 'https://images.unsplash.com/photo-1584308666744-24d5c474f2ae?w=400',
+        ean: '3400930000005',
+        stock: [
+            { pharmacyId: 'ph1', quantity: 63, lastUpdate: new Date() },
+            { pharmacyId: 'ph2', quantity: 41, lastUpdate: new Date() },
+            { pharmacyId: 'ph3', quantity: 55, lastUpdate: new Date() },
+            { pharmacyId: 'ph4', quantity: 27, lastUpdate: new Date() },
+            { pharmacyId: 'ph5', quantity: 78, lastUpdate: new Date() },
+            { pharmacyId: 'ph6', quantity: 19, lastUpdate: new Date() }
+        ]
+    },
+    {
+        id: 'p7',
+        name: 'Magnésium B6',
+        category: 'vitamine',
+        laboratory: 'Sanofi',
+        description: 'Complément alimentaire magnésium et vitamine B6',
+        price: 8.90,
+        image: 'https://images.unsplash.com/photo-1550572017-4950f5d9f4e6?w=400',
+        ean: '3400930000006',
+        stock: [
+            { pharmacyId: 'ph1', quantity: 36, lastUpdate: new Date() },
+            { pharmacyId: 'ph2', quantity: 12, lastUpdate: new Date() },
+            { pharmacyId: 'ph4', quantity: 24, lastUpdate: new Date() },
+            { pharmacyId: 'ph5', quantity: 47, lastUpdate: new Date() },
+            { pharmacyId: 'ph6', quantity: 33, lastUpdate: new Date() }
+        ]
+    },
+    {
+        id: 'p8',
+        name: 'Smecta Vanille',
+        category: 'digestif',
+        laboratory: 'Ipsen',
+        description: 'Traitement symptomatique de la diarrhée',
+        price: 3.75,
+        image: 'https://images.unsplash.com/photo-1471864190281-a93a3070b6de?w=400',
+        ean: '3400930000007',
+        stock: [
+            { pharmacyId: 'ph1', quantity: 21, lastUpdate: new Date() },
+            { pharmacyId: 'ph2', quantity: 29, lastUpdate: new Date() },
+            { pharmacyId: 'ph3', quantity: 16, lastUpdate: new Date() },
+            { pharmacyId: 'ph4', quantity: 38, lastUpdate: new Date() },
+            { pharmacyId: 'ph6', quantity: 11, lastUpdate: new Date() }
+        ]
+    },
+    {
+        id: 'p9',
+        name: 'Strepsils Miel Citron',
+        category: 'respiratoire',
+        laboratory: 'Reckitt Benckiser',
+        description: 'Traitement des maux de gorge',
+        price: 5.40,
+        image: 'https://images.unsplash.com/photo-1587854692152-cbe660dbde88?w=400',
+        ean: '3400930000008',
+        stock: [
+            { pharmacyId: 'ph1', quantity: 49, lastUpdate: new Date() },
+            { pharmacyId: 'ph2', quantity: 32, lastUpdate: new Date() },
+            { pharmacyId: 'ph3', quantity: 56, lastUpdate: new Date() },
+            { pharmacyId: 'ph4', quantity: 14, lastUpdate: new Date() },
+            { pharmacyId: 'ph5', quantity: 41, lastUpdate: new Date() },
+            { pharmacyId: 'ph6', quantity: 28, lastUpdate: new Date() }
+        ]
+    },
+    {
+        id: 'p10',
+        name: 'Cicalfate Crème',
+        category: 'dermatologie',
+        laboratory: 'Avène',
+        description: 'Crème réparatrice apaisante',
+        price: 11.50,
+        image: 'https://images.unsplash.com/photo-1556228841-4b6f53632152?w=400',
+        ean: '3400930000009',
+        stock: [
+            { pharmacyId: 'ph1', quantity: 17, lastUpdate: new Date() },
+            { pharmacyId: 'ph2', quantity: 9, lastUpdate: new Date() },
+            { pharmacyId: 'ph3', quantity: 26, lastUpdate: new Date() },
+            { pharmacyId: 'ph4', quantity: 13, lastUpdate: new Date() },
+            { pharmacyId: 'ph5', quantity: 31, lastUpdate: new Date() }
+        ]
+    },
+    {
+        id: 'p11',
+        name: 'Aspirine Protect 100mg',
+        category: 'antidouleur',
+        laboratory: 'Bayer',
+        description: 'Prévention cardiovasculaire',
+        price: 3.20,
+        image: 'https://images.unsplash.com/photo-1584308666744-24d5c474f2ae?w=400',
+        ean: '3400930000010',
+        stock: [
+            { pharmacyId: 'ph1', quantity: 72, lastUpdate: new Date() },
+            { pharmacyId: 'ph3', quantity: 44, lastUpdate: new Date() },
+            { pharmacyId: 'ph4', quantity: 58, lastUpdate: new Date() },
+            { pharmacyId: 'ph5', quantity: 23, lastUpdate: new Date() },
+            { pharmacyId: 'ph6', quantity: 61, lastUpdate: new Date() }
+        ]
+    },
+    {
+        id: 'p12',
+        name: 'Vitamine D3 Zymad',
+        category: 'vitamine',
+        laboratory: 'Arrow',
+        description: 'Prévention et traitement de la carence en vitamine D',
+        price: 4.80,
+        image: 'https://images.unsplash.com/photo-1550572017-4950f5d9f4e6?w=400',
+        ean: '3400930000011',
+        stock: [
+            { pharmacyId: 'ph1', quantity: 38, lastUpdate: new Date() },
+            { pharmacyId: 'ph2', quantity: 51, lastUpdate: new Date() },
+            { pharmacyId: 'ph3', quantity: 19, lastUpdate: new Date() },
+            { pharmacyId: 'ph4', quantity: 42, lastUpdate: new Date() },
+            { pharmacyId: 'ph6', quantity: 27, lastUpdate: new Date() }
+        ]
+    }
+];
+
+// Commandes (pour le dashboard pharmacie)
+const ORDERS = [
+    {
+        id: 'ord1',
+        pharmacyId: 'ph1',
+        customerName: 'Marie Dupont',
+        customerPhone: '06 12 34 56 78',
+        products: [
+            { productId: 'p1', name: 'Doliprane 1000mg', quantity: 2, price: 2.95 }
+        ],
+        total: 5.90,
+        status: 'pending',
+        createdAt: new Date(Date.now() - 1000 * 60 * 15), // Il y a 15 minutes
+        pickupTime: new Date(Date.now() + 1000 * 60 * 45) // Dans 45 minutes
+    },
+    {
+        id: 'ord2',
+        pharmacyId: 'ph1',
+        customerName: 'Jean Martin',
+        customerPhone: '06 98 76 54 32',
+        products: [
+            { productId: 'p2', name: 'Vitamine C Upsa 1000mg', quantity: 1, price: 5.90 },
+            { productId: 'p4', name: 'Humex Rhume', quantity: 1, price: 6.20 }
+        ],
+        total: 12.10,
+        status: 'ready',
+        createdAt: new Date(Date.now() - 1000 * 60 * 30),
+        pickupTime: new Date(Date.now() + 1000 * 60 * 30)
+    },
+    {
+        id: 'ord3',
+        pharmacyId: 'ph1',
+        customerName: 'Sophie Laurent',
+        customerPhone: '06 45 67 89 01',
+        products: [
+            { productId: 'p5', name: 'Biafine Emulsion', quantity: 1, price: 9.80 }
+        ],
+        total: 9.80,
+        status: 'ready',
+        createdAt: new Date(Date.now() - 1000 * 60 * 45),
+        pickupTime: new Date(Date.now() + 1000 * 60 * 15)
+    },
+    {
+        id: 'ord4',
+        pharmacyId: 'ph1',
+        customerName: 'Pierre Dubois',
+        customerPhone: '06 23 45 67 89',
+        products: [
+            { productId: 'p6', name: 'Advil 400mg', quantity: 1, price: 4.50 },
+            { productId: 'p9', name: 'Strepsils Miel Citron', quantity: 2, price: 5.40 }
+        ],
+        total: 15.30,
+        status: 'completed',
+        createdAt: new Date(Date.now() - 1000 * 60 * 60 * 2),
+        pickupTime: new Date(Date.now() - 1000 * 60 * 30)
+    }
+];
+
+// Campagnes marketing (pour le dashboard laboratoire)
+const CAMPAIGNS = [
+    {
+        id: 'camp1',
+        name: 'Campagne Hiver - Vitamines',
+        laboratory: 'Sanofi',
+        productIds: ['p2', 'p7', 'p12'],
+        status: 'active',
+        startDate: new Date('2026-01-15'),
+        endDate: new Date('2026-03-31'),
+        budget: 15000,
+        spent: 8750,
+        zones: ['75001', '75003', '75005', '75008'],
+        impressions: 45678,
+        clicks: 3421,
+        conversions: 287
+    },
+    {
+        id: 'camp2',
+        name: 'Promotion Respiratoire',
+        laboratory: 'Reckitt Benckiser',
+        productIds: ['p4', 'p9'],
+        status: 'active',
+        startDate: new Date('2026-02-01'),
+        endDate: new Date('2026-02-28'),
+        budget: 8000,
+        spent: 3200,
+        zones: ['75011', '75014'],
+        impressions: 23456,
+        clicks: 1876,
+        conversions: 143
+    },
+    {
+        id: 'camp3',
+        name: 'Dermatologie Printemps',
+        laboratory: 'Avène',
+        productIds: ['p5', 'p10'],
+        status: 'planned',
+        startDate: new Date('2026-03-15'),
+        endDate: new Date('2026-05-31'),
+        budget: 12000,
+        spent: 0,
+        zones: ['75001', '75008', '75016'],
+        impressions: 0,
+        clicks: 0,
+        conversions: 0
+    }
+];
+
+// Données analytics pour laboratoire
+const ANALYTICS_DATA = {
+    salesByProduct: [
+        { productId: 'p1', name: 'Doliprane 1000mg', sales: 1547, revenue: 4563.65 },
+        { productId: 'p6', name: 'Advil 400mg', sales: 1234, revenue: 5553.00 },
+        { productId: 'p4', name: 'Humex Rhume', sales: 987, revenue: 6119.40 },
+        { productId: 'p9', name: 'Strepsils Miel Citron', sales: 876, revenue: 4730.40 },
+        { productId: 'p2', name: 'Vitamine C Upsa', sales: 745, revenue: 4395.50 }
+    ],
+    rotationRate: [
+        { productId: 'p1', rate: 8.5 }, // jours
+        { productId: 'p6', rate: 10.2 },
+        { productId: 'p4', rate: 12.7 },
+        { productId: 'p9', rate: 9.8 },
+        { productId: 'p2', rate: 15.3 }
+    ],
+    stockAlerts: [
+        { pharmacyId: 'ph6', productId: 'p1', stock: 12, threshold: 15 },
+        { pharmacyId: 'ph5', productId: 'p5', stock: 8, threshold: 10 },
+        { pharmacyId: 'ph2', productId: 'p2', stock: 15, threshold: 20 }
+    ]
+};
+
+// Panier utilisateur (session)
+let CART = [];
+
+// Position utilisateur actuelle
+let USER_POSITION = null;
+
+// ============================================
+// FONCTIONS UTILITAIRES
+// ============================================
+
+// Calculer la distance entre deux points (formule de Haversine)
+function calculateDistance(lat1, lon1, lat2, lon2) {
+    const R = 6371; // Rayon de la Terre en km
+    const dLat = (lat2 - lat1) * Math.PI / 180;
+    const dLon = (lon2 - lon1) * Math.PI / 180;
+    const a = 
+        Math.sin(dLat/2) * Math.sin(dLat/2) +
+        Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
+        Math.sin(dLon/2) * Math.sin(dLon/2);
+    const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
+    return R * c;
+}
+
+// Obtenir le stock d'un produit dans une pharmacie
+function getProductStock(productId, pharmacyId) {
+    const product = PRODUCTS.find(p => p.id === productId);
+    if (!product) return 0;
+    const stock = product.stock.find(s => s.pharmacyId === pharmacyId);
+    return stock ? stock.quantity : 0;
+}
+
+// Obtenir toutes les pharmacies ayant un produit en stock
+function getPharmaciesWithStock(productId) {
+    const product = PRODUCTS.find(p => p.id === productId);
+    if (!product) return [];
+    
+    return product.stock
+        .filter(s => s.quantity > 0)
+        .map(s => {
+            const pharmacy = PHARMACIES.find(ph => ph.id === s.pharmacyId);
+            return {
+                ...pharmacy,
+                stockQuantity: s.quantity,
+                lastUpdate: s.lastUpdate
+            };
+        });
+}
+
+// Formater la date
+function formatDate(date) {
+    if (!(date instanceof Date)) date = new Date(date);
+    return new Intl.DateTimeFormat('fr-FR', {
+        day: '2-digit',
+        month: '2-digit',
+        year: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit'
+    }).format(date);
+}
+
+// Formater le prix
+function formatPrice(price) {
+    return new Intl.NumberFormat('fr-FR', {
+        style: 'currency',
+        currency: 'EUR'
+    }).format(price);
+}
+
+// Obtenir les commandes d'une pharmacie
+function getPharmacyOrders(pharmacyId, status = null) {
+    let orders = ORDERS.filter(o => o.pharmacyId === pharmacyId);
+    if (status) {
+        orders = orders.filter(o => o.status === status);
+    }
+    return orders.sort((a, b) => b.createdAt - a.createdAt);
+}
+
+// Obtenir les statistiques d'une pharmacie
+function getPharmacyStats(pharmacyId) {
+    const orders = getPharmacyOrders(pharmacyId);
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    
+    const todayOrders = orders.filter(o => o.createdAt >= today);
+    const todayRevenue = todayOrders.reduce((sum, o) => sum + o.total, 0);
+    
+    const lastWeek = new Date(today.getTime() - 7 * 24 * 60 * 60 * 1000);
+    const weekOrders = orders.filter(o => o.createdAt >= lastWeek);
+    const weekRevenue = weekOrders.reduce((sum, o) => sum + o.total, 0);
+    
+    // Calculer les produits en stock pour cette pharmacie
+    const pharmacyStocks = PRODUCTS.reduce((count, product) => {
+        const stock = product.stock.find(s => s.pharmacyId === pharmacyId);
+        return count + (stock && stock.quantity > 0 ? 1 : 0);
+    }, 0);
+    
+    return {
+        todayOrders: todayOrders.length,
+        todayRevenue,
+        weekOrders: weekOrders.length,
+        weekRevenue,
+        pendingOrders: orders.filter(o => o.status === 'pending').length,
+        productsInStock: pharmacyStocks,
+        totalProducts: PRODUCTS.length
+    };
+}
+
+// Simuler la synchronisation du stock
+function simulateStockSync(pharmacyId) {
+    // Simulation : mise à jour aléatoire de quelques stocks
+    PRODUCTS.forEach(product => {
+        const stock = product.stock.find(s => s.pharmacyId === pharmacyId);
+        if (stock && Math.random() > 0.7) {
+            // 30% de chance de modifier le stock
+            const change = Math.floor(Math.random() * 10) - 5;
+            stock.quantity = Math.max(0, stock.quantity + change);
+            stock.lastUpdate = new Date();
+        }
+    });
+}
+
+// Export pour utilisation dans d'autres fichiers
+if (typeof module !== 'undefined' && module.exports) {
+    module.exports = {
+        PHARMACIES,
+        PRODUCTS,
+        ORDERS,
+        CAMPAIGNS,
+        ANALYTICS_DATA,
+        DEFAULT_POSITION,
+        calculateDistance,
+        getProductStock,
+        getPharmaciesWithStock,
+        formatDate,
+        formatPrice,
+        getPharmacyOrders,
+        getPharmacyStats,
+        simulateStockSync
+    };
+}// ============================================
+// ALGORITHME DE MATCHING INTELLIGENT
+// ============================================
+
+/**
+ * Algorithme de matching qui calcule un score pour chaque pharmacie
+ * en fonction de plusieurs critères :
+ * - Distance (plus proche = meilleur score)
+ * - Disponibilité du stock
+ * - Quantité en stock
+ * - Campagnes actives (boost laboratoire)
+ * - Historique utilisateur (simulation)
+ */
+
+class MatchingEngine {
+    constructor() {
+        this.weights = {
+            distance: 0.35,
+            availability: 0.25,
+            quantity: 0.20,
+            campaign: 0.10,
+            rotation: 0.10
+        };
+    }
+
+    /**
+     * Trier les pharmacies selon l'algorithme de matching pour un produit
+     * @param {string} productId - ID du produit
+     * @param {object} userPosition - Position de l'utilisateur {lat, lng}
+     * @param {number} maxDistance - Distance maximale en km
+     * @returns {Array} Liste des pharmacies triées par score
+     */
+    matchPharmacies(productId, userPosition, maxDistance = 10) {
+        const product = PRODUCTS.find(p => p.id === productId);
+        if (!product) return [];
+
+        const pharmaciesWithStock = getPharmaciesWithStock(productId);
+        if (pharmaciesWithStock.length === 0) return [];
+
+        // Calculer le score pour chaque pharmacie
+        const scored = pharmaciesWithStock
+            .map(pharmacy => {
+                const distance = calculateDistance(
+                    userPosition.lat,
+                    userPosition.lng,
+                    pharmacy.position.lat,
+                    pharmacy.position.lng
+                );
+
+                // Filtrer par distance maximale
+                if (distance > maxDistance) return null;
+
+                const scores = {
+                    distance: this.calculateDistanceScore(distance, maxDistance),
+                    availability: this.calculateAvailabilityScore(pharmacy.stockQuantity),
+                    quantity: this.calculateQuantityScore(pharmacy.stockQuantity),
+                    campaign: this.calculateCampaignScore(productId, pharmacy.id),
+                    rotation: this.calculateRotationScore(productId)
+                };
+
+                const totalScore = 
+                    scores.distance * this.weights.distance +
+                    scores.availability * this.weights.availability +
+                    scores.quantity * this.weights.quantity +
+                    scores.campaign * this.weights.campaign +
+                    scores.rotation * this.weights.rotation;
+
+                return {
+                    ...pharmacy,
+                    distance: Math.round(distance * 10) / 10,
+                    matchScore: Math.round(totalScore * 100) / 100,
+                    scores,
+                    estimatedTime: this.estimatePickupTime(distance)
+                };
+            })
+            .filter(p => p !== null)
+            .sort((a, b) => b.matchScore - a.matchScore);
+
+        return scored;
+    }
+
+    /**
+     * Rechercher des produits avec matching intelligent
+     * @param {string} query - Terme de recherche
+     * @param {object} userPosition - Position de l'utilisateur
+     * @param {object} filters - Filtres appliqués
+     * @returns {Array} Produits avec leurs meilleures pharmacies
+     */
+    searchProducts(query, userPosition, filters = {}) {
+        let results = PRODUCTS;
+
+        // Filtrer par recherche textuelle
+        if (query && query.trim()) {
+            const searchTerm = query.toLowerCase().trim();
+            results = results.filter(p => 
+                p.name.toLowerCase().includes(searchTerm) ||
+                p.description.toLowerCase().includes(searchTerm) ||
+                p.category.toLowerCase().includes(searchTerm)
+            );
+        }
+
+        // Filtrer par catégorie
+        if (filters.categories && filters.categories.length > 0 && !filters.categories.includes('all')) {
+            results = results.filter(p => filters.categories.includes(p.category));
+        }
+
+        // Filtrer par disponibilité
+        if (filters.availableOnly) {
+            results = results.filter(p => {
+                const pharmacies = this.matchPharmacies(p.id, userPosition, filters.maxDistance);
+                return pharmacies.length > 0;
+            });
+        }
+
+        // Enrichir avec les données de matching
+        results = results.map(product => {
+            const pharmacies = this.matchPharmacies(product.id, userPosition, filters.maxDistance);
+            const bestPharmacy = pharmacies[0];
+            
+            return {
+                ...product,
+                nearbyPharmacies: pharmacies.length,
+                bestPharmacy: bestPharmacy || null,
+                totalStock: pharmacies.reduce((sum, p) => sum + p.stockQuantity, 0),
+                available: pharmacies.length > 0
+            };
+        });
+
+        // Trier par disponibilité et pertinence
+        results.sort((a, b) => {
+            // Priorité aux produits disponibles
+            if (a.available && !b.available) return -1;
+            if (!a.available && b.available) return 1;
+            
+            // Si les deux sont disponibles, trier par distance de la meilleure pharmacie
+            if (a.available && b.available) {
+                return a.bestPharmacy.distance - b.bestPharmacy.distance;
+            }
+            
+            // Si aucun n'est disponible, ordre alphabétique
+            return a.name.localeCompare(b.name);
+        });
+
+        return results;
+    }
+
+    /**
+     * Score basé sur la distance (plus proche = meilleur)
+     * Score de 1.0 (très proche) à 0.0 (loin)
+     */
+    calculateDistanceScore(distance, maxDistance) {
+        // Fonction décroissante : score = 1 - (distance / maxDistance)
+        // Avec une courbe exponentielle pour favoriser les très proches
+        const normalized = distance / maxDistance;
+        return Math.pow(1 - normalized, 2);
+    }
+
+    /**
+     * Score de disponibilité
+     * 1.0 si en stock, 0.0 si rupture
+     */
+    calculateAvailabilityScore(quantity) {
+        return quantity > 0 ? 1.0 : 0.0;
+    }
+
+    /**
+     * Score basé sur la quantité en stock
+     * Plus il y a de stock, meilleur est le score (jusqu'à un plafond)
+     */
+    calculateQuantityScore(quantity) {
+        // Plafond à 50 unités
+        const cappedQuantity = Math.min(quantity, 50);
+        return cappedQuantity / 50;
+    }
+
+    /**
+     * Score de campagne active
+     * Boost si le produit fait partie d'une campagne marketing active
+     */
+    calculateCampaignScore(productId, pharmacyId) {
+        const activeCampaigns = CAMPAIGNS.filter(c => 
+            c.status === 'active' && 
+            c.productIds.includes(productId)
+        );
+        
+        if (activeCampaigns.length === 0) return 0.5; // Score neutre
+        
+        // Boost si la pharmacie est dans une zone de campagne
+        const pharmacy = PHARMACIES.find(p => p.id === pharmacyId);
+        if (!pharmacy) return 0.5;
+        
+        const inCampaignZone = activeCampaigns.some(campaign => {
+            const pharmacyZone = pharmacy.address.match(/750\d{2}/);
+            return pharmacyZone && campaign.zones.includes(pharmacyZone[0]);
+        });
+        
+        return inCampaignZone ? 1.0 : 0.5;
+    }
+
+    /**
+     * Score de rotation produit
+     * Favorise les pharmacies qui vendent rapidement ce type de produit
+     */
+    calculateRotationScore(productId) {
+        const analytics = ANALYTICS_DATA.rotationRate.find(r => r.productId === productId);
+        if (!analytics) return 0.5;
+        
+        // Taux de rotation idéal : 7-14 jours
+        // Plus rapide = meilleur score
+        if (analytics.rate <= 7) return 1.0;
+        if (analytics.rate <= 14) return 0.8;
+        if (analytics.rate <= 21) return 0.6;
+        return 0.4;
+    }
+
+    /**
+     * Estimer le temps de retrait selon la distance
+     */
+    estimatePickupTime(distance) {
+        // Vitesse moyenne de 25 km/h en ville + 15 min de préparation
+        const travelMinutes = (distance / 25) * 60;
+        const prepMinutes = 15;
+        const totalMinutes = Math.ceil(travelMinutes + prepMinutes);
+        
+        if (totalMinutes <= 30) return "Retrait en 30 min";
+        if (totalMinutes <= 60) return `Retrait en ${totalMinutes} min`;
+        return `Retrait en ${Math.ceil(totalMinutes / 60)}h`;
+    }
+
+    /**
+     * Obtenir des recommandations de produits similaires
+     */
+    getRecommendations(productId, userPosition, limit = 4) {
+        const product = PRODUCTS.find(p => p.id === productId);
+        if (!product) return [];
+
+        // Produits de la même catégorie
+        let recommendations = PRODUCTS.filter(p => 
+            p.id !== productId && 
+            p.category === product.category
+        );
+
+        // Si pas assez, ajouter d'autres produits
+        if (recommendations.length < limit) {
+            const others = PRODUCTS.filter(p => 
+                p.id !== productId && 
+                p.category !== product.category
+            );
+            recommendations = [...recommendations, ...others];
+        }
+
+        // Enrichir avec les données de matching
+        recommendations = recommendations
+            .slice(0, limit)
+            .map(p => {
+                const pharmacies = this.matchPharmacies(p.id, userPosition, 10);
+                return {
+                    ...p,
+                    available: pharmacies.length > 0,
+                    nearbyPharmacies: pharmacies.length,
+                    bestPharmacy: pharmacies[0] || null
+                };
+            });
+
+        return recommendations;
+    }
+
+    /**
+     * Analyser la demande par zone géographique
+     * Pour le dashboard laboratoire
+     */
+    analyzeGeographicDemand(productIds) {
+        const demandByZone = {};
+
+        // Simuler la demande basée sur les stocks et les ventes
+        PHARMACIES.forEach(pharmacy => {
+            const zone = pharmacy.address.match(/750\d{2}/)?.[0] || 'Unknown';
+            
+            if (!demandByZone[zone]) {
+                demandByZone[zone] = {
+                    zone,
+                    pharmacies: 0,
+                    totalStock: 0,
+                    estimatedSales: 0,
+                    position: pharmacy.position
+                };
+            }
+
+            demandByZone[zone].pharmacies++;
+
+            productIds.forEach(productId => {
+                const stock = getProductStock(productId, pharmacy.id);
+                demandByZone[zone].totalStock += stock;
+                
+                // Simuler les ventes (basé sur le taux de rotation)
+                const analytics = ANALYTICS_DATA.rotationRate.find(r => r.productId === productId);
+                if (analytics) {
+                    demandByZone[zone].estimatedSales += Math.floor(stock / analytics.rate * 30); // Ventes mensuelles estimées
+                }
+            });
+        });
+
+        return Object.values(demandByZone);
+    }
+
+    /**
+     * Identifier les zones à fort potentiel pour une campagne
+     */
+    identifyHighPotentialZones(productIds) {
+        const demandAnalysis = this.analyzeGeographicDemand(productIds);
+        
+        return demandAnalysis
+            .map(zone => ({
+                ...zone,
+                potential: zone.estimatedSales / zone.pharmacies, // Ventes moyennes par pharmacie
+                stockLevel: zone.totalStock / zone.pharmacies
+            }))
+            .sort((a, b) => b.potential - a.potential)
+            .slice(0, 5);
+    }
+}
+
+// Instance globale du moteur de matching
+const matchingEngine = new MatchingEngine();
+
+// Export pour utilisation dans d'autres fichiers
+if (typeof module !== 'undefined' && module.exports) {
+    module.exports = { MatchingEngine, matchingEngine };
+}// ============================================
+// INTERFACE CONSOMMATEUR (B2C)
+// ============================================
+
+class ConsumerInterface {
+    constructor() {
+        this.currentFilters = {
+            maxDistance: 5,
+            categories: ['all'],
+            availableOnly: true
+        };
+        this.currentSearch = '';
+        this.userPosition = null;
+    }
+
+    init() {
+        this.setupEventListeners();
+        this.requestLocation();
+        this.loadProducts();
+    }
+
+    setupEventListeners() {
+        // Recherche
+        const searchInput = document.getElementById('search-input');
+        if (searchInput) {
+            let searchTimeout;
+            searchInput.addEventListener('input', (e) => {
+                clearTimeout(searchTimeout);
+                searchTimeout = setTimeout(() => {
+                    this.currentSearch = e.target.value;
+                    this.loadProducts();
+                }, 300);
+            });
+        }
+
+        // Géolocalisation
+        const locationBtn = document.getElementById('location-btn');
+        if (locationBtn) {
+            locationBtn.addEventListener('click', () => this.requestLocation());
+        }
+
+        // Panier
+        const cartBtn = document.getElementById('cart-btn');
+        if (cartBtn) {
+            cartBtn.addEventListener('click', () => this.showCart());
+        }
+
+        // Filtre distance
+        const distanceRange = document.getElementById('distance-range');
+        const distanceValue = document.getElementById('distance-value');
+        if (distanceRange && distanceValue) {
+            distanceRange.addEventListener('input', (e) => {
+                const value = e.target.value;
+                distanceValue.textContent = `${value} km`;
+                this.currentFilters.maxDistance = parseInt(value);
+                this.loadProducts();
+            });
+        }
+
+        // Filtres catégories
+        const categoryFilters = document.querySelectorAll('.category-filter');
+        categoryFilters.forEach(filter => {
+            filter.addEventListener('change', () => {
+                this.updateCategoryFilters();
+                this.loadProducts();
+            });
+        });
+
+        // Filtre disponibilité
+        const availableOnly = document.getElementById('available-only');
+        if (availableOnly) {
+            availableOnly.addEventListener('change', (e) => {
+                this.currentFilters.availableOnly = e.target.checked;
+                this.loadProducts();
+            });
+        }
+
+        // Bouton reset filtres
+        const resetBtn = document.querySelector('.btn-reset-filters');
+        if (resetBtn) {
+            resetBtn.addEventListener('click', () => this.resetFilters());
+        }
+
+        // Vues (grille/liste)
+        const viewBtns = document.querySelectorAll('.view-btn');
+        viewBtns.forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                viewBtns.forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                const view = btn.dataset.view;
+                this.changeView(view);
+            });
+        });
+    }
+
+    requestLocation() {
+        const locationText = document.getElementById('location-text');
+        
+        if ('geolocation' in navigator) {
+            locationText.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Localisation...';
+            
+            navigator.geolocation.getCurrentPosition(
+                (position) => {
+                    this.userPosition = {
+                        lat: position.coords.latitude,
+                        lng: position.coords.longitude
+                    };
+                    locationText.innerHTML = '<i class="fas fa-map-marker-alt"></i> Ma position';
+                    this.loadProducts();
+                },
+                (error) => {
+                    console.warn('Géolocalisation refusée, utilisation de la position par défaut');
+                    this.userPosition = DEFAULT_POSITION;
+                    locationText.innerHTML = '<i class="fas fa-map-marker-alt"></i> Paris Centre';
+                    this.loadProducts();
+                }
+            );
+        } else {
+            this.userPosition = DEFAULT_POSITION;
+            locationText.innerHTML = '<i class="fas fa-map-marker-alt"></i> Paris Centre';
+            this.loadProducts();
+        }
+    }
+
+    updateCategoryFilters() {
+        const filters = Array.from(document.querySelectorAll('.category-filter:checked'))
+            .map(f => f.value);
+        
+        // Si "Toutes" est coché, décocher les autres
+        if (filters.includes('all') && filters.length > 1) {
+            document.querySelectorAll('.category-filter').forEach(f => {
+                if (f.value !== 'all') f.checked = false;
+            });
+            this.currentFilters.categories = ['all'];
+        } else if (filters.length === 0) {
+            // Si aucun filtre, cocher "Toutes"
+            document.querySelector('.category-filter[value="all"]').checked = true;
+            this.currentFilters.categories = ['all'];
+        } else {
+            // Décocher "Toutes" si autre filtre sélectionné
+            if (filters.includes('all')) {
+                document.querySelector('.category-filter[value="all"]').checked = false;
+                this.currentFilters.categories = filters.filter(f => f !== 'all');
+            } else {
+                this.currentFilters.categories = filters;
+            }
+        }
+    }
+
+    resetFilters() {
+        this.currentFilters = {
+            maxDistance: 5,
+            categories: ['all'],
+            availableOnly: true
+        };
+        
+        document.getElementById('distance-range').value = 5;
+        document.getElementById('distance-value').textContent = '5 km';
+        document.getElementById('available-only').checked = true;
+        
+        document.querySelectorAll('.category-filter').forEach(f => {
+            f.checked = f.value === 'all';
+        });
+        
+        this.loadProducts();
+    }
+
+    loadProducts() {
+        if (!this.userPosition) {
+            this.userPosition = DEFAULT_POSITION;
+        }
+
+        const products = matchingEngine.searchProducts(
+            this.currentSearch,
+            this.userPosition,
+            this.currentFilters
+        );
+
+        this.displayProducts(products);
+        
+        // Mettre à jour le titre
+        const title = document.getElementById('search-title');
+        if (title) {
+            if (this.currentSearch) {
+                title.textContent = `Résultats pour "${this.currentSearch}" (${products.length})`;
+            } else {
+                title.textContent = `${products.length} produits disponibles près de vous`;
+            }
+        }
+    }
+
+    displayProducts(products) {
+        const container = document.getElementById('products-container');
+        if (!container) return;
+
+        if (products.length === 0) {
+            container.innerHTML = `
+                <div class="no-results">
+                    <i class="fas fa-search fa-3x"></i>
+                    <h3>Aucun produit trouvé</h3>
+                    <p>Essayez d'élargir votre recherche ou d'augmenter la distance</p>
+                </div>
+            `;
+            return;
+        }
+
+        container.innerHTML = products.map(product => this.createProductCard(product)).join('');
+    }
+
+    createProductCard(product) {
+        const availabilityClass = product.available ? '' : 'unavailable';
+        const availabilityIcon = product.available ? 'check-circle' : 'times-circle';
+        const availabilityText = product.available 
+            ? `Disponible dans ${product.nearbyPharmacies} pharmacie${product.nearbyPharmacies > 1 ? 's' : ''}`
+            : 'Non disponible à proximité';
+
+        const distanceInfo = product.bestPharmacy 
+            ? `<div class="product-distance">
+                <i class="fas fa-map-marker-alt"></i>
+                <strong>${product.bestPharmacy.name}</strong> - ${product.bestPharmacy.distance} km
+               </div>`
+            : '';
+
+        return `
+            <div class="product-card fade-in" onclick="consumerInterface.showProductDetail('${product.id}')">
+                <img src="${product.image}" alt="${product.name}" class="product-image" 
+                     onerror="this.src='https://via.placeholder.com/400x200?text=Image+non+disponible'">
+                <div class="product-info">
+                    <span class="product-category">${this.getCategoryLabel(product.category)}</span>
+                    <h3 class="product-name">${product.name}</h3>
+                    <p class="product-description">${product.description}</p>
+                    <div class="product-price">${formatPrice(product.price)}</div>
+                    <div class="product-availability ${availabilityClass}">
+                        <i class="fas fa-${availabilityIcon}"></i>
+                        <span>${availabilityText}</span>
+                    </div>
+                    ${distanceInfo}
+                    <button class="btn-view-product">
+                        Voir les pharmacies <i class="fas fa-arrow-right"></i>
+                    </button>
+                </div>
+            </div>
+        `;
+    }
+
+    getCategoryLabel(category) {
+        const labels = {
+            antidouleur: 'Antidouleur',
+            vitamine: 'Vitamines & Minéraux',
+            digestif: 'Troubles digestifs',
+            respiratoire: 'Voies respiratoires',
+            dermatologie: 'Dermatologie'
+        };
+        return labels[category] || category;
+    }
+
+    changeView(view) {
+        const container = document.getElementById('products-container');
+        if (view === 'list') {
+            container.classList.remove('products-grid');
+            container.classList.add('products-list');
+        } else {
+            container.classList.remove('products-list');
+            container.classList.add('products-grid');
+        }
+    }
+
+    showProductDetail(productId) {
+        const product = PRODUCTS.find(p => p.id === productId);
+        if (!product) return;
+
+        const pharmacies = matchingEngine.matchPharmacies(
+            productId,
+            this.userPosition,
+            this.currentFilters.maxDistance
+        );
+
+        const recommendations = matchingEngine.getRecommendations(productId, this.userPosition);
+
+        const modal = document.getElementById('product-modal');
+        const modalBody = document.getElementById('modal-body');
+
+        modalBody.innerHTML = `
+            <div class="product-detail">
+                <div class="product-detail-header">
+                    <img src="${product.image}" alt="${product.name}" 
+                         onerror="this.src='https://via.placeholder.com/400x300?text=Image+non+disponible'">
+                    <div class="product-detail-info">
+                        <span class="product-category">${this.getCategoryLabel(product.category)}</span>
+                        <h2>${product.name}</h2>
+                        <p class="product-laboratory">
+                            <i class="fas fa-flask"></i>
+                            Laboratoire ${product.laboratory}
+                        </p>
+                        <p>${product.description}</p>
+                        <div class="product-detail-price">${formatPrice(product.price)}</div>
+                    </div>
+                </div>
+
+                <div class="product-pharmacies-section">
+                    <h3>
+                        <i class="fas fa-clinic-medical"></i>
+                        Pharmacies disponibles (${pharmacies.length})
+                    </h3>
+                    ${pharmacies.length > 0 ? `
+                        <div class="pharmacies-list">
+                            ${pharmacies.map(pharmacy => this.createPharmacyCard(pharmacy, product)).join('')}
+                        </div>
+                    ` : `
+                        <p class="no-pharmacies">Aucune pharmacie ne dispose de ce produit dans un rayon de ${this.currentFilters.maxDistance} km.</p>
+                    `}
+                </div>
+
+                ${recommendations.length > 0 ? `
+                    <div class="recommendations-section">
+                        <h3>
+                            <i class="fas fa-lightbulb"></i>
+                            Produits similaires
+                        </h3>
+                        <div class="recommendations-grid">
+                            ${recommendations.map(rec => this.createRecommendationCard(rec)).join('')}
+                        </div>
+                    </div>
+                ` : ''}
+            </div>
+        `;
+
+        modal.style.display = 'block';
+    }
+
+    createPharmacyCard(pharmacy, product) {
+        return `
+            <div class="pharmacy-card">
+                <div class="pharmacy-card-header">
+                    <div>
+                        <h4>${pharmacy.name}</h4>
+                        <p class="pharmacy-address">
+                            <i class="fas fa-map-marker-alt"></i>
+                            ${pharmacy.address}
+                        </p>
+                        <p class="pharmacy-distance">
+                            <i class="fas fa-route"></i>
+                            ${pharmacy.distance} km - ${pharmacy.estimatedTime}
+                        </p>
+                    </div>
+                    <div class="pharmacy-stock">
+                        <div class="stock-badge">
+                            <i class="fas fa-box"></i>
+                            <strong>${pharmacy.stockQuantity}</strong> en stock
+                        </div>
+                    </div>
+                </div>
+                <div class="pharmacy-card-footer">
+                    <div class="pharmacy-info">
+                        <span><i class="fas fa-clock"></i> ${pharmacy.hours}</span>
+                        <span><i class="fas fa-phone"></i> ${pharmacy.phone}</span>
+                        <span><i class="fas fa-star"></i> ${pharmacy.rating}/5 (${pharmacy.reviews} avis)</span>
+                    </div>
+                    <button class="btn-action" onclick="consumerInterface.addToCart('${product.id}', '${pharmacy.id}')">
+                        <i class="fas fa-shopping-cart"></i>
+                        Ajouter au panier
+                    </button>
+                </div>
+            </div>
+        `;
+    }
+
+    createRecommendationCard(product) {
+        const availabilityText = product.available ? `${product.nearbyPharmacies} pharmacie(s)` : 'Non disponible';
+        
+        return `
+            <div class="recommendation-card" onclick="consumerInterface.showProductDetail('${product.id}')">
+                <img src="${product.image}" alt="${product.name}"
+                     onerror="this.src='https://via.placeholder.com/200?text=Image+non+disponible'">
+                <h4>${product.name}</h4>
+                <p class="rec-price">${formatPrice(product.price)}</p>
+                <p class="rec-availability">${availabilityText}</p>
+            </div>
+        `;
+    }
+
+    addToCart(productId, pharmacyId) {
+        const product = PRODUCTS.find(p => p.id === productId);
+        const pharmacy = PHARMACIES.find(p => p.id === pharmacyId);
+        
+        if (!product || !pharmacy) return;
+
+        // Vérifier si le produit/pharmacie existe déjà dans le panier
+        const existingItem = CART.find(item => 
+            item.product.id === productId && item.pharmacy.id === pharmacyId
+        );
+
+        if (existingItem) {
+            existingItem.quantity++;
+        } else {
+            CART.push({
+                product,
+                pharmacy,
+                quantity: 1
+            });
+        }
+
+        this.updateCartBadge();
+        this.showNotification('Produit ajouté au panier !', 'success');
+    }
+
+    updateCartBadge() {
+        const badge = document.getElementById('cart-count');
+        if (badge) {
+            const totalItems = CART.reduce((sum, item) => sum + item.quantity, 0);
+            badge.textContent = totalItems;
+            badge.style.display = totalItems > 0 ? 'flex' : 'none';
+        }
+    }
+
+    showCart() {
+        const modal = document.getElementById('cart-modal');
+        const modalBody = document.getElementById('cart-modal-body');
+
+        if (CART.length === 0) {
+            modalBody.innerHTML = `
+                <div class="empty-cart">
+                    <i class="fas fa-shopping-cart fa-3x"></i>
+                    <h3>Votre panier est vide</h3>
+                    <p>Ajoutez des produits pour commencer vos achats</p>
+                </div>
+            `;
+            modal.style.display = 'block';
+            return;
+        }
+
+        const groupedByPharmacy = {};
+        CART.forEach(item => {
+            if (!groupedByPharmacy[item.pharmacy.id]) {
+                groupedByPharmacy[item.pharmacy.id] = {
+                    pharmacy: item.pharmacy,
+                    items: []
+                };
+            }
+            groupedByPharmacy[item.pharmacy.id].items.push(item);
+        });
+
+        const total = CART.reduce((sum, item) => sum + (item.product.price * item.quantity), 0);
+
+        modalBody.innerHTML = `
+            <div class="cart-content">
+                <h2><i class="fas fa-shopping-cart"></i> Mon panier</h2>
+                
+                ${Object.values(groupedByPharmacy).map(group => `
+                    <div class="cart-pharmacy-group">
+                        <h3>
+                            <i class="fas fa-clinic-medical"></i>
+                            ${group.pharmacy.name}
+                        </h3>
+                        <p class="cart-pharmacy-address">${group.pharmacy.address}</p>
+                        
+                        <div class="cart-items">
+                            ${group.items.map(item => `
+                                <div class="cart-item">
+                                    <img src="${item.product.image}" alt="${item.product.name}"
+                                         onerror="this.src='https://via.placeholder.com/80?text=Produit'">
+                                    <div class="cart-item-info">
+                                        <h4>${item.product.name}</h4>
+                                        <p>${formatPrice(item.product.price)} × ${item.quantity}</p>
+                                    </div>
+                                    <div class="cart-item-actions">
+                                        <button onclick="consumerInterface.updateCartQuantity('${item.product.id}', '${item.pharmacy.id}', -1)">
+                                            <i class="fas fa-minus"></i>
+                                        </button>
+                                        <span>${item.quantity}</span>
+                                        <button onclick="consumerInterface.updateCartQuantity('${item.product.id}', '${item.pharmacy.id}', 1)">
+                                            <i class="fas fa-plus"></i>
+                                        </button>
+                                        <button onclick="consumerInterface.removeFromCart('${item.product.id}', '${item.pharmacy.id}')" class="btn-remove">
+                                            <i class="fas fa-trash"></i>
+                                        </button>
+                                    </div>
+                                    <div class="cart-item-total">
+                                        ${formatPrice(item.product.price * item.quantity)}
+                                    </div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                `).join('')}
+
+                <div class="cart-summary">
+                    <div class="cart-total">
+                        <h3>Total</h3>
+                        <h3>${formatPrice(total)}</h3>
+                    </div>
+                    <button class="btn-action btn-checkout" onclick="consumerInterface.checkout()">
+                        <i class="fas fa-check"></i>
+                        Valider et réserver
+                    </button>
+                </div>
+            </div>
+        `;
+
+        modal.style.display = 'block';
+    }
+
+    updateCartQuantity(productId, pharmacyId, change) {
+        const item = CART.find(i => i.product.id === productId && i.pharmacy.id === pharmacyId);
+        if (item) {
+            item.quantity += change;
+            if (item.quantity <= 0) {
+                this.removeFromCart(productId, pharmacyId);
+            } else {
+                this.updateCartBadge();
+                this.showCart();
+            }
+        }
+    }
+
+    removeFromCart(productId, pharmacyId) {
+        const index = CART.findIndex(i => i.product.id === productId && i.pharmacy.id === pharmacyId);
+        if (index > -1) {
+            CART.splice(index, 1);
+            this.updateCartBadge();
+            this.showCart();
+        }
+    }
+
+    checkout() {
+        this.showNotification('Commande validée ! Vous recevrez une confirmation par SMS.', 'success');
+        CART = [];
+        this.updateCartBadge();
+        document.getElementById('cart-modal').style.display = 'none';
+    }
+
+    showNotification(message, type = 'info') {
+        const notification = document.createElement('div');
+        notification.className = `notification notification-${type}`;
+        notification.innerHTML = `
+            <i class="fas fa-${type === 'success' ? 'check-circle' : 'info-circle'}"></i>
+            <span>${message}</span>
+        `;
+        
+        document.body.appendChild(notification);
+        
+        setTimeout(() => {
+            notification.style.opacity = '0';
+            setTimeout(() => notification.remove(), 300);
+        }, 3000);
+    }
+}
+
+// Instance globale
+const consumerInterface = new ConsumerInterface();// ============================================
+// INTERFACE PHARMACIE (B2B)
+// ============================================
+
+class PharmacyInterface {
+    constructor() {
+        this.currentPharmacy = PHARMACIES[0]; // Pharmacie Centrale par défaut
+        this.currentSection = 'overview';
+    }
+
+    init() {
+        this.setupEventListeners();
+        this.displayPharmacyInfo();
+        this.showSection('overview');
+    }
+
+    setupEventListeners() {
+        // Navigation
+        const navItems = document.querySelectorAll('#pharmacy-interface .nav-item');
+        navItems.forEach(item => {
+            item.addEventListener('click', (e) => {
+                e.preventDefault();
+                const section = item.dataset.section;
+                this.showSection(section);
+                
+                navItems.forEach(nav => nav.classList.remove('active'));
+                item.classList.add('active');
+            });
+        });
+
+        // Synchronisation stock
+        const syncBtn = document.getElementById('sync-btn');
+        if (syncBtn) {
+            syncBtn.addEventListener('click', () => this.syncStock());
+        }
+    }
+
+    displayPharmacyInfo() {
+        const pharmacyName = document.getElementById('pharmacy-name');
+        if (pharmacyName) {
+            pharmacyName.textContent = this.currentPharmacy.name;
+        }
+    }
+
+    showSection(section) {
+        this.currentSection = section;
+        const content = document.getElementById('dashboard-content');
+        
+        switch(section) {
+            case 'overview':
+                content.innerHTML = this.renderOverview();
+                this.initializeOverviewCharts();
+                break;
+            case 'orders':
+                content.innerHTML = this.renderOrders();
+                break;
+            case 'stock':
+                content.innerHTML = this.renderStock();
+                break;
+            case 'analytics':
+                content.innerHTML = this.renderAnalytics();
+                this.initializeAnalyticsCharts();
+                break;
+            case 'settings':
+                content.innerHTML = this.renderSettings();
+                break;
+        }
+    }
+
+    renderOverview() {
+        const stats = getPharmacyStats(this.currentPharmacy.id);
+        const recentOrders = getPharmacyOrders(this.currentPharmacy.id).slice(0, 5);
+
+        return `
+            <div class="dashboard-header">
+                <h2>Vue d'ensemble</h2>
+                <p>Dashboard de votre pharmacie - Données en temps réel</p>
+            </div>
+
+            <div class="dashboard-stats">
+                <div class="stat-card">
+                    <div class="stat-header">
+                        <div class="stat-icon success">
+                            <i class="fas fa-euro-sign"></i>
+                        </div>
+                    </div>
+                    <div class="stat-value">${formatPrice(stats.todayRevenue)}</div>
+                    <div class="stat-label">Chiffre d'affaires aujourd'hui</div>
+                    <div class="stat-change positive">
+                        <i class="fas fa-arrow-up"></i> +15% vs hier
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-header">
+                        <div class="stat-icon primary">
+                            <i class="fas fa-shopping-bag"></i>
+                        </div>
+                    </div>
+                    <div class="stat-value">${stats.todayOrders}</div>
+                    <div class="stat-label">Commandes aujourd'hui</div>
+                    <div class="stat-change positive">
+                        <i class="fas fa-arrow-up"></i> +8%
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-header">
+                        <div class="stat-icon warning">
+                            <i class="fas fa-clock"></i>
+                        </div>
+                    </div>
+                    <div class="stat-value">${stats.pendingOrders}</div>
+                    <div class="stat-label">Commandes en attente</div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-header">
+                        <div class="stat-icon primary">
+                            <i class="fas fa-boxes"></i>
+                        </div>
+                    </div>
+                    <div class="stat-value">${stats.productsInStock}/${stats.totalProducts}</div>
+                    <div class="stat-label">Produits en stock</div>
+                    <div class="stat-change">
+                        ${Math.round((stats.productsInStock / stats.totalProducts) * 100)}% de couverture
+                    </div>
+                </div>
+            </div>
+
+            <div class="dashboard-section">
+                <div class="section-header">
+                    <h3><i class="fas fa-chart-line"></i> Activité de la semaine</h3>
+                </div>
+                <div class="chart-container" style="height: 300px;">
+                    <canvas id="weekly-activity-chart"></canvas>
+                </div>
+            </div>
+
+            <div class="dashboard-section">
+                <div class="section-header">
+                    <h3><i class="fas fa-shopping-bag"></i> Commandes récentes</h3>
+                    <button class="btn-action" onclick="pharmacyInterface.showSection('orders')">
+                        Voir toutes
+                    </button>
+                </div>
+                ${recentOrders.length > 0 ? `
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Commande</th>
+                                <th>Client</th>
+                                <th>Produits</th>
+                                <th>Montant</th>
+                                <th>Statut</th>
+                                <th>Retrait prévu</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${recentOrders.map(order => `
+                                <tr>
+                                    <td><strong>#${order.id.toUpperCase().slice(-6)}</strong></td>
+                                    <td>${order.customerName}</td>
+                                    <td>${order.products.length} produit(s)</td>
+                                    <td><strong>${formatPrice(order.total)}</strong></td>
+                                    <td>${this.renderStatusBadge(order.status)}</td>
+                                    <td>${formatDate(order.pickupTime)}</td>
+                                </tr>
+                            `).join('')}
+                        </tbody>
+                    </table>
+                ` : '<p>Aucune commande récente</p>'}
+            </div>
+        `;
+    }
+
+    renderOrders() {
+        const allOrders = getPharmacyOrders(this.currentPharmacy.id);
+        const pendingOrders = allOrders.filter(o => o.status === 'pending');
+        const readyOrders = allOrders.filter(o => o.status === 'ready');
+        const completedOrders = allOrders.filter(o => o.status === 'completed');
+
+        return `
+            <div class="dashboard-header">
+                <h2>Gestion des commandes</h2>
+                <p>Suivez et gérez toutes les commandes en ligne</p>
+            </div>
+
+            <div class="orders-tabs">
+                <button class="tab-btn active" onclick="pharmacyInterface.filterOrders('all')">
+                    Toutes (${allOrders.length})
+                </button>
+                <button class="tab-btn" onclick="pharmacyInterface.filterOrders('pending')">
+                    En attente (${pendingOrders.length})
+                </button>
+                <button class="tab-btn" onclick="pharmacyInterface.filterOrders('ready')">
+                    Prêtes (${readyOrders.length})
+                </button>
+                <button class="tab-btn" onclick="pharmacyInterface.filterOrders('completed')">
+                    Terminées (${completedOrders.length})
+                </button>
+            </div>
+
+            <div class="orders-list" id="orders-list-container">
+                ${allOrders.map(order => this.renderOrderCard(order)).join('')}
+            </div>
+        `;
+    }
+
+    renderOrderCard(order) {
+        return `
+            <div class="order-card" data-status="${order.status}">
+                <div class="order-header">
+                    <div>
+                        <h3>Commande #${order.id.toUpperCase().slice(-6)}</h3>
+                        <p class="order-time">
+                            <i class="fas fa-clock"></i>
+                            Passée ${this.getRelativeTime(order.createdAt)}
+                        </p>
+                    </div>
+                    ${this.renderStatusBadge(order.status)}
+                </div>
+
+                <div class="order-customer">
+                    <div class="customer-info">
+                        <i class="fas fa-user"></i>
+                        <span>${order.customerName}</span>
+                    </div>
+                    <div class="customer-info">
+                        <i class="fas fa-phone"></i>
+                        <span>${order.customerPhone}</span>
+                    </div>
+                    <div class="customer-info">
+                        <i class="fas fa-calendar"></i>
+                        <span>Retrait prévu : ${formatDate(order.pickupTime)}</span>
+                    </div>
+                </div>
+
+                <div class="order-products">
+                    ${order.products.map(p => `
+                        <div class="order-product-item">
+                            <span>${p.name}</span>
+                            <span>×${p.quantity}</span>
+                            <span>${formatPrice(p.price * p.quantity)}</span>
+                        </div>
+                    `).join('')}
+                </div>
+
+                <div class="order-footer">
+                    <div class="order-total">
+                        <strong>Total : ${formatPrice(order.total)}</strong>
+                    </div>
+                    <div class="order-actions">
+                        ${order.status === 'pending' ? `
+                            <button class="btn-action" onclick="pharmacyInterface.updateOrderStatus('${order.id}', 'ready')">
+                                <i class="fas fa-check"></i> Marquer prête
+                            </button>
+                        ` : ''}
+                        ${order.status === 'ready' ? `
+                            <button class="btn-action" onclick="pharmacyInterface.updateOrderStatus('${order.id}', 'completed')">
+                                <i class="fas fa-hand-holding"></i> Confirmer retrait
+                            </button>
+                        ` : ''}
+                        ${order.status === 'completed' ? `
+                            <span class="completed-badge">
+                                <i class="fas fa-check-circle"></i> Terminée
+                            </span>
+                        ` : ''}
+                    </div>
+                </div>
+            </div>
+        `;
+    }
+
+    renderStock() {
+        const pharmacyStocks = PRODUCTS.map(product => {
+            const stock = product.stock.find(s => s.pharmacyId === this.currentPharmacy.id);
+            return {
+                ...product,
+                currentStock: stock ? stock.quantity : 0,
+                lastUpdate: stock ? stock.lastUpdate : null
+            };
+        });
+
+        // Trier par niveau de stock (alertes en premier)
+        pharmacyStocks.sort((a, b) => a.currentStock - b.currentStock);
+
+        return `
+            <div class="dashboard-header">
+                <h2>Gestion du stock</h2>
+                <p>Synchronisé avec votre LGO ${this.currentPharmacy.lgos[0]}</p>
+            </div>
+
+            <div class="stock-filters">
+                <input type="text" id="stock-search" placeholder="Rechercher un produit...">
+                <select id="stock-category">
+                    <option value="all">Toutes catégories</option>
+                    <option value="antidouleur">Antidouleur</option>
+                    <option value="vitamine">Vitamines</option>
+                    <option value="digestif">Digestif</option>
+                    <option value="respiratoire">Respiratoire</option>
+                    <option value="dermatologie">Dermatologie</option>
+                </select>
+                <select id="stock-status">
+                    <option value="all">Tous les stocks</option>
+                    <option value="available">En stock</option>
+                    <option value="low">Stock faible (< 20)</option>
+                    <option value="out">Rupture</option>
+                </select>
+            </div>
+
+            <div class="dashboard-section">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Produit</th>
+                            <th>Catégorie</th>
+                            <th>Laboratoire</th>
+                            <th>Prix</th>
+                            <th>Stock</th>
+                            <th>Statut</th>
+                            <th>Dernière MAJ</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${pharmacyStocks.map(product => `
+                            <tr class="${product.currentStock === 0 ? 'out-of-stock' : product.currentStock < 20 ? 'low-stock' : ''}">
+                                <td><strong>${product.name}</strong></td>
+                                <td>${this.getCategoryLabel(product.category)}</td>
+                                <td>${product.laboratory}</td>
+                                <td>${formatPrice(product.price)}</td>
+                                <td><strong>${product.currentStock}</strong></td>
+                                <td>${this.renderStockStatus(product.currentStock)}</td>
+                                <td>${product.lastUpdate ? formatDate(product.lastUpdate) : 'N/A'}</td>
+                                <td>
+                                    <button class="btn-small" onclick="pharmacyInterface.toggleProductVisibility('${product.id}')">
+                                        <i class="fas fa-eye"></i>
+                                    </button>
+                                </td>
+                            </tr>
+                        `).join('')}
+                    </tbody>
+                </table>
+            </div>
+        `;
+    }
+
+    renderAnalytics() {
+        const stats = getPharmacyStats(this.currentPharmacy.id);
+
+        return `
+            <div class="dashboard-header">
+                <h2>Analytics & Performance</h2>
+                <p>Analyse détaillée de votre activité</p>
+            </div>
+
+            <div class="dashboard-stats">
+                <div class="stat-card">
+                    <div class="stat-header">
+                        <div class="stat-icon success">
+                            <i class="fas fa-chart-line"></i>
+                        </div>
+                    </div>
+                    <div class="stat-value">${formatPrice(stats.weekRevenue)}</div>
+                    <div class="stat-label">CA des 7 derniers jours</div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-header">
+                        <div class="stat-icon primary">
+                            <i class="fas fa-shopping-bag"></i>
+                        </div>
+                    </div>
+                    <div class="stat-value">${stats.weekOrders}</div>
+                    <div class="stat-label">Commandes de la semaine</div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-header">
+                        <div class="stat-icon warning">
+                            <i class="fas fa-calculator"></i>
+                        </div>
+                    </div>
+                    <div class="stat-value">${formatPrice(stats.weekRevenue / stats.weekOrders)}</div>
+                    <div class="stat-label">Panier moyen</div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-header">
+                        <div class="stat-icon primary">
+                            <i class="fas fa-percentage"></i>
+                        </div>
+                    </div>
+                    <div class="stat-value">${Math.round((stats.productsInStock / stats.totalProducts) * 100)}%</div>
+                    <div class="stat-label">Taux de disponibilité</div>
+                </div>
+            </div>
+
+            <div class="dashboard-section">
+                <div class="section-header">
+                    <h3><i class="fas fa-chart-bar"></i> Top 10 des produits vendus</h3>
+                </div>
+                <div class="chart-container">
+                    <canvas id="top-products-chart"></canvas>
+                </div>
+            </div>
+
+            <div class="dashboard-section">
+                <div class="section-header">
+                    <h3><i class="fas fa-clock"></i> Heures de pointe</h3>
+                </div>
+                <div class="chart-container">
+                    <canvas id="peak-hours-chart"></canvas>
+                </div>
+            </div>
+        `;
+    }
+
+    renderSettings() {
+        return `
+            <div class="dashboard-header">
+                <h2>Paramètres de la pharmacie</h2>
+                <p>Configurez votre profil et vos préférences</p>
+            </div>
+
+            <div class="dashboard-section">
+                <h3><i class="fas fa-store"></i> Informations de la pharmacie</h3>
+                <div class="settings-form">
+                    <div class="form-group">
+                        <label>Nom de la pharmacie</label>
+                        <input type="text" value="${this.currentPharmacy.name}" class="form-input">
+                    </div>
+                    <div class="form-group">
+                        <label>Adresse</label>
+                        <input type="text" value="${this.currentPharmacy.address}" class="form-input">
+                    </div>
+                    <div class="form-group">
+                        <label>Téléphone</label>
+                        <input type="tel" value="${this.currentPharmacy.phone}" class="form-input">
+                    </div>
+                    <div class="form-group">
+                        <label>Horaires d'ouverture</label>
+                        <input type="text" value="${this.currentPharmacy.hours}" class="form-input">
+                    </div>
+                </div>
+            </div>
+
+            <div class="dashboard-section">
+                <h3><i class="fas fa-sync"></i> Synchronisation LGO</h3>
+                <div class="settings-form">
+                    <div class="form-group">
+                        <label>Logiciel de gestion</label>
+                        <select class="form-input">
+                            ${this.currentPharmacy.lgos.map(lgo => `
+                                <option selected>${lgo}</option>
+                            `).join('')}
+                            <option>LGPI</option>
+                            <option>Pharmagest</option>
+                            <option>Smart RX</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Fréquence de synchronisation</label>
+                        <select class="form-input">
+                            <option>Toutes les 5 minutes</option>
+                            <option>Toutes les 10 minutes</option>
+                            <option>Toutes les 30 minutes</option>
+                            <option>Toutes les heures</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Dernière synchronisation</label>
+                        <input type="text" value="${formatDate(this.currentPharmacy.lastSync)}" class="form-input" disabled>
+                    </div>
+                </div>
+            </div>
+
+            <div class="dashboard-section">
+                <h3><i class="fas fa-bell"></i> Notifications</h3>
+                <div class="settings-form">
+                    <label class="switch">
+                        <input type="checkbox" checked>
+                        <span class="slider-switch"></span>
+                        <span>Nouvelle commande</span>
+                    </label>
+                    <label class="switch">
+                        <input type="checkbox" checked>
+                        <span class="slider-switch"></span>
+                        <span>Stock faible</span>
+                    </label>
+                    <label class="switch">
+                        <input type="checkbox">
+                        <span class="slider-switch"></span>
+                        <span>Campagnes marketing</span>
+                    </label>
+                </div>
+            </div>
+
+            <div class="settings-actions">
+                <button class="btn-action">
+                    <i class="fas fa-save"></i> Enregistrer les modifications
+                </button>
+            </div>
+        `;
+    }
+
+    renderStatusBadge(status) {
+        const badges = {
+            pending: '<span class="status-badge pending"><i class="fas fa-clock"></i> En attente</span>',
+            ready: '<span class="status-badge ready"><i class="fas fa-check"></i> Prête</span>',
+            completed: '<span class="status-badge completed"><i class="fas fa-check-circle"></i> Retirée</span>'
+        };
+        return badges[status] || status;
+    }
+
+    renderStockStatus(quantity) {
+        if (quantity === 0) {
+            return '<span class="status-badge inactive">Rupture</span>';
+        } else if (quantity < 20) {
+            return '<span class="status-badge pending">Stock faible</span>';
+        }
+        return '<span class="status-badge active">Disponible</span>';
+    }
+
+    getCategoryLabel(category) {
+        const labels = {
+            antidouleur: 'Antidouleur',
+            vitamine: 'Vitamines',
+            digestif: 'Digestif',
+            respiratoire: 'Respiratoire',
+            dermatologie: 'Dermatologie'
+        };
+        return labels[category] || category;
+    }
+
+    getRelativeTime(date) {
+        const now = new Date();
+        const diff = now - new Date(date);
+        const minutes = Math.floor(diff / 60000);
+        
+        if (minutes < 1) return 'à l\'instant';
+        if (minutes < 60) return `il y a ${minutes} min`;
+        
+        const hours = Math.floor(minutes / 60);
+        if (hours < 24) return `il y a ${hours}h`;
+        
+        const days = Math.floor(hours / 24);
+        return `il y a ${days}j`;
+    }
+
+    updateOrderStatus(orderId, newStatus) {
+        const order = ORDERS.find(o => o.id === orderId);
+        if (order) {
+            order.status = newStatus;
+            this.showSection('orders');
+            this.showNotification(`Commande #${orderId.toUpperCase().slice(-6)} mise à jour`, 'success');
+        }
+    }
+
+    filterOrders(status) {
+        const orders = status === 'all' 
+            ? getPharmacyOrders(this.currentPharmacy.id)
+            : getPharmacyOrders(this.currentPharmacy.id, status);
+        
+        const container = document.getElementById('orders-list-container');
+        if (container) {
+            container.innerHTML = orders.map(order => this.renderOrderCard(order)).join('');
+        }
+
+        // Update tabs
+        document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+        event.target.classList.add('active');
+    }
+
+    toggleProductVisibility(productId) {
+        this.showNotification('Visibilité du produit modifiée', 'success');
+    }
+
+    syncStock() {
+        const btn = document.getElementById('sync-btn');
+        const originalHTML = btn.innerHTML;
+        
+        btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> <span>Synchronisation...</span>';
+        btn.disabled = true;
+
+        setTimeout(() => {
+            simulateStockSync(this.currentPharmacy.id);
+            this.currentPharmacy.lastSync = new Date().toISOString();
+            
+            btn.innerHTML = originalHTML;
+            btn.disabled = false;
+            
+            this.showNotification('Stock synchronisé avec succès !', 'success');
+            
+            if (this.currentSection === 'stock') {
+                this.showSection('stock');
+            }
+        }, 2000);
+    }
+
+    initializeOverviewCharts() {
+        const ctx = document.getElementById('weekly-activity-chart');
+        if (!ctx) return;
+
+        new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: ['Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam', 'Dim'],
+                datasets: [{
+                    label: 'Chiffre d\'affaires (€)',
+                    data: [245, 312, 289, 367, 421, 398, 178],
+                    borderColor: '#0066CC',
+                    backgroundColor: 'rgba(0, 102, 204, 0.1)',
+                    tension: 0.4
+                }, {
+                    label: 'Nombre de commandes',
+                    data: [18, 23, 21, 28, 32, 29, 12],
+                    borderColor: '#00C853',
+                    backgroundColor: 'rgba(0, 200, 83, 0.1)',
+                    tension: 0.4,
+                    yAxisID: 'y1'
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    y: {
+                        type: 'linear',
+                        position: 'left'
+                    },
+                    y1: {
+                        type: 'linear',
+                        position: 'right',
+                        grid: {
+                            drawOnChartArea: false
+                        }
+                    }
+                }
+            }
+        });
+    }
+
+    initializeAnalyticsCharts() {
+        // Top products chart
+        const topProductsCtx = document.getElementById('top-products-chart');
+        if (topProductsCtx) {
+            new Chart(topProductsCtx, {
+                type: 'bar',
+                data: {
+                    labels: ['Doliprane', 'Advil', 'Humex', 'Strepsils', 'Vitamine C'],
+                    datasets: [{
+                        label: 'Unités vendues',
+                        data: [87, 65, 54, 48, 42],
+                        backgroundColor: '#0066CC'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false
+                }
+            });
+        }
+
+        // Peak hours chart
+        const peakHoursCtx = document.getElementById('peak-hours-chart');
+        if (peakHoursCtx) {
+            new Chart(peakHoursCtx, {
+                type: 'line',
+                data: {
+                    labels: ['8h', '10h', '12h', '14h', '16h', '18h', '20h'],
+                    datasets: [{
+                        label: 'Commandes par heure',
+                        data: [3, 8, 15, 12, 18, 21, 9],
+                        borderColor: '#00C853',
+                        backgroundColor: 'rgba(0, 200, 83, 0.2)',
+                        fill: true,
+                        tension: 0.4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false
+                }
+            });
+        }
+    }
+
+    showNotification(message, type = 'info') {
+        const notification = document.createElement('div');
+        notification.className = `notification notification-${type}`;
+        notification.innerHTML = `
+            <i class="fas fa-${type === 'success' ? 'check-circle' : 'info-circle'}"></i>
+            <span>${message}</span>
+        `;
+        
+        document.body.appendChild(notification);
+        
+        setTimeout(() => {
+            notification.style.opacity = '0';
+            setTimeout(() => notification.remove(), 300);
+        }, 3000);
+    }
+}
+
+// Instance globale
+const pharmacyInterface = new PharmacyInterface();// ============================================
+// INTERFACE LABORATOIRE (B2B2C)
+// ============================================
+
+class LaboratoryInterface {
+    constructor() {
+        this.currentLaboratory = 'Sanofi'; // Laboratoire par défaut
+        this.currentSection = 'overview-lab';
+        this.map = null;
+    }
+
+    init() {
+        this.setupEventListeners();
+        this.displayLaboratoryInfo();
+        this.showSection('overview-lab');
+    }
+
+    setupEventListeners() {
+        // Navigation
+        const navItems = document.querySelectorAll('#laboratory-interface .nav-item');
+        navItems.forEach(item => {
+            item.addEventListener('click', (e) => {
+                e.preventDefault();
+                const section = item.dataset.section;
+                this.showSection(section);
+                
+                navItems.forEach(nav => nav.classList.remove('active'));
+                item.classList.add('active');
+            });
+        });
+
+        // Actualisation
+        const refreshBtn = document.getElementById('refresh-data-btn');
+        if (refreshBtn) {
+            refreshBtn.addEventListener('click', () => this.refreshData());
+        }
+    }
+
+    displayLaboratoryInfo() {
+        const labName = document.getElementById('laboratory-name');
+        if (labName) {
+            labName.textContent = `Laboratoire ${this.currentLaboratory}`;
+        }
+    }
+
+    showSection(section) {
+        this.currentSection = section;
+        const content = document.getElementById('laboratory-content');
+        
+        switch(section) {
+            case 'overview-lab':
+                content.innerHTML = this.renderOverview();
+                this.initializeOverviewCharts();
+                break;
+            case 'distribution':
+                content.innerHTML = this.renderDistribution();
+                setTimeout(() => this.initializeMap(), 100);
+                break;
+            case 'campaigns':
+                content.innerHTML = this.renderCampaigns();
+                break;
+            case 'products-lab':
+                content.innerHTML = this.renderProducts();
+                this.initializeProductCharts();
+                break;
+            case 'analytics-lab':
+                content.innerHTML = this.renderAnalytics();
+                this.initializeAnalyticsCharts();
+                break;
+        }
+    }
+
+    renderOverview() {
+        const myProducts = PRODUCTS.filter(p => p.laboratory === this.currentLaboratory);
+        const totalStock = myProducts.reduce((sum, product) => {
+            return sum + product.stock.reduce((s, st) => s + st.quantity, 0);
+        }, 0);
+        
+        const activeCampaigns = CAMPAIGNS.filter(c => 
+            c.laboratory === this.currentLaboratory && c.status === 'active'
+        );
+        
+        const totalSales = ANALYTICS_DATA.salesByProduct
+            .filter(s => {
+                const product = PRODUCTS.find(p => p.id === s.productId);
+                return product && product.laboratory === this.currentLaboratory;
+            })
+            .reduce((sum, s) => sum + s.sales, 0);
+
+        const totalRevenue = ANALYTICS_DATA.salesByProduct
+            .filter(s => {
+                const product = PRODUCTS.find(p => p.id === s.productId);
+                return product && product.laboratory === this.currentLaboratory;
+            })
+            .reduce((sum, s) => sum + s.revenue, 0);
+
+        return `
+            <div class="dashboard-header">
+                <h2>Vue d'ensemble</h2>
+                <p>Dashboard laboratoire - Données terrain temps réel</p>
+            </div>
+
+            <div class="dashboard-stats">
+                <div class="stat-card">
+                    <div class="stat-header">
+                        <div class="stat-icon success">
+                            <i class="fas fa-euro-sign"></i>
+                        </div>
+                    </div>
+                    <div class="stat-value">${formatPrice(totalRevenue)}</div>
+                    <div class="stat-label">Chiffre d'affaires ce mois</div>
+                    <div class="stat-change positive">
+                        <i class="fas fa-arrow-up"></i> +23% vs mois dernier
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-header">
+                        <div class="stat-icon primary">
+                            <i class="fas fa-shopping-cart"></i>
+                        </div>
+                    </div>
+                    <div class="stat-value">${totalSales.toLocaleString('fr-FR')}</div>
+                    <div class="stat-label">Unités vendues ce mois</div>
+                    <div class="stat-change positive">
+                        <i class="fas fa-arrow-up"></i> +18%
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-header">
+                        <div class="stat-icon warning">
+                            <i class="fas fa-boxes"></i>
+                        </div>
+                    </div>
+                    <div class="stat-value">${totalStock}</div>
+                    <div class="stat-label">Stock total réseau</div>
+                    <div class="stat-change">
+                        Réparti sur ${PHARMACIES.length} pharmacies
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-header">
+                        <div class="stat-icon primary">
+                            <i class="fas fa-bullhorn"></i>
+                        </div>
+                    </div>
+                    <div class="stat-value">${activeCampaigns.length}</div>
+                    <div class="stat-label">Campagnes actives</div>
+                </div>
+            </div>
+
+            <div class="dashboard-section">
+                <div class="section-header">
+                    <h3><i class="fas fa-chart-line"></i> Évolution des ventes</h3>
+                </div>
+                <div class="chart-container">
+                    <canvas id="sales-evolution-chart"></canvas>
+                </div>
+            </div>
+
+            <div class="dashboard-section">
+                <div class="section-header">
+                    <h3><i class="fas fa-trophy"></i> Top 5 des produits performants</h3>
+                </div>
+                <div class="top-products-grid">
+                    ${this.renderTopProducts()}
+                </div>
+            </div>
+
+            <div class="dashboard-section">
+                <div class="section-header">
+                    <h3><i class="fas fa-exclamation-triangle"></i> Alertes stock</h3>
+                </div>
+                ${this.renderStockAlerts()}
+            </div>
+        `;
+    }
+
+    renderDistribution() {
+        const myProducts = PRODUCTS.filter(p => p.laboratory === this.currentLaboratory);
+        const productIds = myProducts.map(p => p.id);
+        const geoAnalysis = matchingEngine.analyzeGeographicDemand(productIds);
+        const highPotentialZones = matchingEngine.identifyHighPotentialZones(productIds);
+
+        return `
+            <div class="dashboard-header">
+                <h2>Distribution géographique des stocks</h2>
+                <p>Visualisation temps réel de la disponibilité terrain</p>
+            </div>
+
+            <div class="dashboard-section">
+                <div class="section-header">
+                    <h3><i class="fas fa-map-marked-alt"></i> Carte de distribution</h3>
+                    <select id="product-selector" onchange="laboratoryInterface.updateMapForProduct(this.value)">
+                        <option value="all">Tous les produits</option>
+                        ${myProducts.map(p => `
+                            <option value="${p.id}">${p.name}</option>
+                        `).join('')}
+                    </select>
+                </div>
+                <div id="distribution-map" class="map-container"></div>
+                <div class="map-legend">
+                    <div class="legend-item">
+                        <span class="legend-marker high-stock"></span>
+                        <span>Stock élevé (> 50 unités)</span>
+                    </div>
+                    <div class="legend-item">
+                        <span class="legend-marker medium-stock"></span>
+                        <span>Stock moyen (20-50 unités)</span>
+                    </div>
+                    <div class="legend-item">
+                        <span class="legend-marker low-stock"></span>
+                        <span>Stock faible (< 20 unités)</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="dashboard-section">
+                <div class="section-header">
+                    <h3><i class="fas fa-chart-pie"></i> Analyse par zone</h3>
+                </div>
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Zone</th>
+                            <th>Pharmacies</th>
+                            <th>Stock total</th>
+                            <th>Ventes estimées (mois)</th>
+                            <th>Potentiel</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${geoAnalysis.map(zone => {
+                            const potential = zone.estimatedSales / zone.pharmacies;
+                            const potentialLabel = potential > 50 ? 'Élevé' : potential > 30 ? 'Moyen' : 'Faible';
+                            const potentialClass = potential > 50 ? 'high' : potential > 30 ? 'medium' : 'low';
+                            
+                            return `
+                                <tr>
+                                    <td><strong>${zone.zone}</strong></td>
+                                    <td>${zone.pharmacies}</td>
+                                    <td>${zone.totalStock} unités</td>
+                                    <td>${zone.estimatedSales} unités</td>
+                                    <td><span class="potential-badge ${potentialClass}">${potentialLabel}</span></td>
+                                    <td>
+                                        <button class="btn-small" onclick="laboratoryInterface.createCampaignForZone('${zone.zone}')">
+                                            <i class="fas fa-bullhorn"></i> Campagne
+                                        </button>
+                                    </td>
+                                </tr>
+                            `;
+                        }).join('')}
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="dashboard-section">
+                <div class="section-header">
+                    <h3><i class="fas fa-star"></i> Zones à fort potentiel</h3>
+                </div>
+                <div class="potential-zones-grid">
+                    ${highPotentialZones.map(zone => `
+                        <div class="potential-zone-card">
+                            <h4>${zone.zone}</h4>
+                            <div class="zone-stats">
+                                <div class="zone-stat">
+                                    <i class="fas fa-store"></i>
+                                    <span>${zone.pharmacies} pharmacies</span>
+                                </div>
+                                <div class="zone-stat">
+                                    <i class="fas fa-chart-line"></i>
+                                    <span>${Math.round(zone.potential)} ventes/pharmacie</span>
+                                </div>
+                                <div class="zone-stat">
+                                    <i class="fas fa-boxes"></i>
+                                    <span>${Math.round(zone.stockLevel)} unités/pharmacie</span>
+                                </div>
+                            </div>
+                            <button class="btn-action" onclick="laboratoryInterface.createCampaignForZone('${zone.zone}')">
+                                <i class="fas fa-rocket"></i> Lancer une campagne
+                            </button>
+                        </div>
+                    `).join('')}
+                </div>
+            </div>
+        `;
+    }
+
+    renderCampaigns() {
+        const myCampaigns = CAMPAIGNS.filter(c => c.laboratory === this.currentLaboratory);
+        const activeCampaigns = myCampaigns.filter(c => c.status === 'active');
+        const plannedCampaigns = myCampaigns.filter(c => c.status === 'planned');
+
+        return `
+            <div class="dashboard-header">
+                <h2>Gestion des campagnes marketing</h2>
+                <p>Activations géolocalisées basées sur le stock réel</p>
+            </div>
+
+            <div class="campaigns-header">
+                <div class="campaigns-stats">
+                    <div class="campaign-stat">
+                        <i class="fas fa-bullhorn"></i>
+                        <div>
+                            <strong>${activeCampaigns.length}</strong>
+                            <span>Actives</span>
+                        </div>
+                    </div>
+                    <div class="campaign-stat">
+                        <i class="fas fa-calendar"></i>
+                        <div>
+                            <strong>${plannedCampaigns.length}</strong>
+                            <span>Planifiées</span>
+                        </div>
+                    </div>
+                    <div class="campaign-stat">
+                        <i class="fas fa-euro-sign"></i>
+                        <div>
+                            <strong>${formatPrice(myCampaigns.reduce((s, c) => s + c.budget, 0))}</strong>
+                            <span>Budget total</span>
+                        </div>
+                    </div>
+                </div>
+                <button class="btn-action" onclick="laboratoryInterface.createNewCampaign()">
+                    <i class="fas fa-plus"></i> Nouvelle campagne
+                </button>
+            </div>
+
+            <div class="campaigns-list">
+                ${myCampaigns.map(campaign => this.renderCampaignCard(campaign)).join('')}
+            </div>
+        `;
+    }
+
+    renderCampaignCard(campaign) {
+        const progress = (campaign.spent / campaign.budget) * 100;
+        const conversionRate = campaign.clicks > 0 ? (campaign.conversions / campaign.clicks * 100).toFixed(1) : 0;
+        const statusClass = campaign.status === 'active' ? 'active' : campaign.status === 'planned' ? 'planned' : 'completed';
+        const statusIcon = campaign.status === 'active' ? 'play-circle' : campaign.status === 'planned' ? 'clock' : 'check-circle';
+
+        return `
+            <div class="campaign-card ${statusClass}">
+                <div class="campaign-header">
+                    <div>
+                        <h3>${campaign.name}</h3>
+                        <span class="campaign-status status-badge ${campaign.status}">
+                            <i class="fas fa-${statusIcon}"></i>
+                            ${campaign.status === 'active' ? 'Active' : campaign.status === 'planned' ? 'Planifiée' : 'Terminée'}
+                        </span>
+                    </div>
+                    <button class="btn-small">
+                        <i class="fas fa-ellipsis-v"></i>
+                    </button>
+                </div>
+
+                <div class="campaign-dates">
+                    <div>
+                        <i class="fas fa-calendar-start"></i>
+                        <span>Début : ${new Date(campaign.startDate).toLocaleDateString('fr-FR')}</span>
+                    </div>
+                    <div>
+                        <i class="fas fa-calendar-end"></i>
+                        <span>Fin : ${new Date(campaign.endDate).toLocaleDateString('fr-FR')}</span>
+                    </div>
+                </div>
+
+                <div class="campaign-products">
+                    <strong>Produits :</strong>
+                    ${campaign.productIds.map(pid => {
+                        const product = PRODUCTS.find(p => p.id === pid);
+                        return product ? product.name : '';
+                    }).join(', ')}
+                </div>
+
+                <div class="campaign-zones">
+                    <strong>Zones ciblées :</strong>
+                    ${campaign.zones.map(z => `<span class="zone-badge">${z}</span>`).join(' ')}
+                </div>
+
+                ${campaign.status === 'active' ? `
+                    <div class="campaign-performance">
+                        <div class="performance-row">
+                            <div class="performance-metric">
+                                <i class="fas fa-eye"></i>
+                                <div>
+                                    <strong>${campaign.impressions.toLocaleString('fr-FR')}</strong>
+                                    <span>Impressions</span>
+                                </div>
+                            </div>
+                            <div class="performance-metric">
+                                <i class="fas fa-mouse-pointer"></i>
+                                <div>
+                                    <strong>${campaign.clicks.toLocaleString('fr-FR')}</strong>
+                                    <span>Clics</span>
+                                </div>
+                            </div>
+                            <div class="performance-metric">
+                                <i class="fas fa-shopping-cart"></i>
+                                <div>
+                                    <strong>${campaign.conversions}</strong>
+                                    <span>Conversions</span>
+                                </div>
+                            </div>
+                            <div class="performance-metric">
+                                <i class="fas fa-percentage"></i>
+                                <div>
+                                    <strong>${conversionRate}%</strong>
+                                    <span>Taux conv.</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="budget-progress">
+                            <div class="budget-info">
+                                <span>Budget</span>
+                                <span><strong>${formatPrice(campaign.spent)}</strong> / ${formatPrice(campaign.budget)}</span>
+                            </div>
+                            <div class="progress-bar">
+                                <div class="progress-fill" style="width: ${progress}%"></div>
+                            </div>
+                        </div>
+                    </div>
+                ` : ''}
+
+                <div class="campaign-actions">
+                    ${campaign.status === 'planned' ? `
+                        <button class="btn-action" onclick="laboratoryInterface.startCampaign('${campaign.id}')">
+                            <i class="fas fa-play"></i> Démarrer
+                        </button>
+                    ` : ''}
+                    ${campaign.status === 'active' ? `
+                        <button class="btn-action" onclick="laboratoryInterface.pauseCampaign('${campaign.id}')">
+                            <i class="fas fa-pause"></i> Mettre en pause
+                        </button>
+                    ` : ''}
+                    <button class="btn-secondary" onclick="laboratoryInterface.viewCampaignDetails('${campaign.id}')">
+                        <i class="fas fa-chart-line"></i> Analytics
+                    </button>
+                </div>
+            </div>
+        `;
+    }
+
+    renderProducts() {
+        const myProducts = PRODUCTS.filter(p => p.laboratory === this.currentLaboratory);
+
+        return `
+            <div class="dashboard-header">
+                <h2>Mes produits</h2>
+                <p>Performance et disponibilité de votre portfolio</p>
+            </div>
+
+            <div class="dashboard-section">
+                <div class="section-header">
+                    <h3><i class="fas fa-chart-bar"></i> Comparaison des performances</h3>
+                </div>
+                <div class="chart-container">
+                    <canvas id="products-comparison-chart"></canvas>
+                </div>
+            </div>
+
+            <div class="dashboard-section">
+                <div class="section-header">
+                    <h3><i class="fas fa-capsules"></i> Portfolio produits</h3>
+                </div>
+                <div class="products-grid-lab">
+                    ${myProducts.map(product => this.renderProductCard(product)).join('')}
+                </div>
+            </div>
+        `;
+    }
+
+    renderProductCard(product) {
+        const totalStock = product.stock.reduce((sum, s) => sum + s.quantity, 0);
+        const availablePharmacies = product.stock.filter(s => s.quantity > 0).length;
+        const salesData = ANALYTICS_DATA.salesByProduct.find(s => s.productId === product.id);
+        const rotationData = ANALYTICS_DATA.rotationRate.find(r => r.productId === product.id);
+
+        return `
+            <div class="product-card-lab">
+                <img src="${product.image}" alt="${product.name}"
+                     onerror="this.src='https://via.placeholder.com/200?text=Produit'">
+                <div class="product-card-content">
+                    <h4>${product.name}</h4>
+                    <p class="product-category">${product.category}</p>
+                    
+                    <div class="product-metrics">
+                        <div class="metric">
+                            <i class="fas fa-boxes"></i>
+                            <div>
+                                <strong>${totalStock}</strong>
+                                <span>Unités en stock</span>
+                            </div>
+                        </div>
+                        <div class="metric">
+                            <i class="fas fa-store"></i>
+                            <div>
+                                <strong>${availablePharmacies}/${PHARMACIES.length}</strong>
+                                <span>Pharmacies</span>
+                            </div>
+                        </div>
+                        ${salesData ? `
+                            <div class="metric">
+                                <i class="fas fa-shopping-cart"></i>
+                                <div>
+                                    <strong>${salesData.sales}</strong>
+                                    <span>Ventes (mois)</span>
+                                </div>
+                            </div>
+                        ` : ''}
+                        ${rotationData ? `
+                            <div class="metric">
+                                <i class="fas fa-sync"></i>
+                                <div>
+                                    <strong>${rotationData.rate}j</strong>
+                                    <span>Rotation</span>
+                                </div>
+                            </div>
+                        ` : ''}
+                    </div>
+
+                    <button class="btn-action" onclick="laboratoryInterface.viewProductAnalytics('${product.id}')">
+                        <i class="fas fa-chart-line"></i> Voir analytics
+                    </button>
+                </div>
+            </div>
+        `;
+    }
+
+    renderAnalytics() {
+        return `
+            <div class="dashboard-header">
+                <h2>Analytics avancées</h2>
+                <p>Analyse approfondie de votre performance</p>
+            </div>
+
+            <div class="dashboard-section">
+                <div class="section-header">
+                    <h3><i class="fas fa-chart-area"></i> Tendances de marché</h3>
+                </div>
+                <div class="chart-container">
+                    <canvas id="market-trends-chart"></canvas>
+                </div>
+            </div>
+
+            <div class="dashboard-section">
+                <div class="section-header">
+                    <h3><i class="fas fa-balance-scale"></i> Part de marché par catégorie</h3>
+                </div>
+                <div class="chart-container" style="height: 400px;">
+                    <canvas id="market-share-chart"></canvas>
+                </div>
+            </div>
+
+            <div class="dashboard-section">
+                <div class="section-header">
+                    <h3><i class="fas fa-clock"></i> Prévisions de stock</h3>
+                </div>
+                <div class="chart-container">
+                    <canvas id="stock-forecast-chart"></canvas>
+                </div>
+            </div>
+        `;
+    }
+
+    renderTopProducts() {
+        const myProducts = PRODUCTS.filter(p => p.laboratory === this.currentLaboratory);
+        const topProducts = ANALYTICS_DATA.salesByProduct
+            .filter(s => {
+                const product = PRODUCTS.find(p => p.id === s.productId);
+                return product && product.laboratory === this.currentLaboratory;
+            })
+            .slice(0, 5);
+
+        return topProducts.map((sale, index) => {
+            const product = PRODUCTS.find(p => p.id === sale.productId);
+            return `
+                <div class="top-product-item">
+                    <div class="rank">#${index + 1}</div>
+                    <img src="${product.image}" alt="${product.name}"
+                         onerror="this.src='https://via.placeholder.com/60?text=Produit'">
+                    <div class="top-product-info">
+                        <h4>${product.name}</h4>
+                        <p>${sale.sales} ventes · ${formatPrice(sale.revenue)}</p>
+                    </div>
+                    <div class="top-product-growth">
+                        <i class="fas fa-arrow-up"></i> +12%
+                    </div>
+                </div>
+            `;
+        }).join('');
+    }
+
+    renderStockAlerts() {
+        const myAlerts = ANALYTICS_DATA.stockAlerts.filter(alert => {
+            const product = PRODUCTS.find(p => p.id === alert.productId);
+            return product && product.laboratory === this.currentLaboratory;
+        });
+
+        if (myAlerts.length === 0) {
+            return '<p class="no-alerts"><i class="fas fa-check-circle"></i> Aucune alerte stock pour le moment</p>';
+        }
+
+        return `
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Pharmacie</th>
+                        <th>Produit</th>
+                        <th>Stock actuel</th>
+                        <th>Seuil</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    ${myAlerts.map(alert => {
+                        const pharmacy = PHARMACIES.find(p => p.id === alert.pharmacyId);
+                        const product = PRODUCTS.find(p => p.id === alert.productId);
+                        return `
+                            <tr class="alert-row">
+                                <td>${pharmacy.name}</td>
+                                <td>${product.name}</td>
+                                <td><strong class="text-danger">${alert.stock}</strong></td>
+                                <td>${alert.threshold}</td>
+                                <td>
+                                    <button class="btn-small" onclick="laboratoryInterface.createCampaignForProduct('${product.id}')">
+                                        <i class="fas fa-bullhorn"></i> Boost
+                                    </button>
+                                </td>
+                            </tr>
+                        `;
+                    }).join('')}
+                </tbody>
+            </table>
+        `;
+    }
+
+    initializeMap() {
+        const mapElement = document.getElementById('distribution-map');
+        if (!mapElement) return;
+
+        // Initialiser la carte Leaflet centrée sur Paris
+        this.map = L.map('distribution-map').setView([48.8566, 2.3522], 12);
+
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            attribution: '© OpenStreetMap contributors'
+        }).addTo(this.map);
+
+        this.updateMapForProduct('all');
+    }
+
+    updateMapForProduct(productId) {
+        if (!this.map) return;
+
+        // Effacer les markers existants
+        this.map.eachLayer(layer => {
+            if (layer instanceof L.Marker) {
+                this.map.removeLayer(layer);
+            }
+        });
+
+        const myProducts = PRODUCTS.filter(p => p.laboratory === this.currentLaboratory);
+        
+        PHARMACIES.forEach(pharmacy => {
+            let totalStock = 0;
+            
+            if (productId === 'all') {
+                myProducts.forEach(product => {
+                    const stock = product.stock.find(s => s.pharmacyId === pharmacy.id);
+                    if (stock) totalStock += stock.quantity;
+                });
+            } else {
+                const product = PRODUCTS.find(p => p.id === productId);
+                const stock = product.stock.find(s => s.pharmacyId === pharmacy.id);
+                totalStock = stock ? stock.quantity : 0;
+            }
+
+            // Déterminer la couleur selon le niveau de stock
+            let markerColor = '#F44336'; // Rouge - stock faible
+            if (totalStock > 50) markerColor = '#4CAF50'; // Vert - stock élevé
+            else if (totalStock >= 20) markerColor = '#FF9800'; // Orange - stock moyen
+
+            const icon = L.divIcon({
+                className: 'custom-marker',
+                html: `<div style="background-color: ${markerColor}; width: 30px; height: 30px; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white; font-weight: bold; border: 3px solid white; box-shadow: 0 2px 6px rgba(0,0,0,0.3);">${totalStock}</div>`,
+                iconSize: [30, 30]
+            });
+
+            const marker = L.marker([pharmacy.position.lat, pharmacy.position.lng], { icon })
+                .addTo(this.map);
+
+            marker.bindPopup(`
+                <div class="marker-popup">
+                    <h4>${pharmacy.name}</h4>
+                    <p><i class="fas fa-map-marker-alt"></i> ${pharmacy.address}</p>
+                    <p><strong>${totalStock} unités</strong> en stock</p>
+                </div>
+            `);
+        });
+    }
+
+    initializeOverviewCharts() {
+        const ctx = document.getElementById('sales-evolution-chart');
+        if (!ctx) return;
+
+        new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: ['Jan', 'Fév', 'Mar', 'Avr', 'Mai', 'Juin', 'Juil', 'Août', 'Sep', 'Oct', 'Nov', 'Déc'],
+                datasets: [{
+                    label: 'Ventes (unités)',
+                    data: [3400, 3200, 3800, 4100, 3900, 4300, 4500, 4200, 4600, 4800, 4400, 4700],
+                    borderColor: '#7B1FA2',
+                    backgroundColor: 'rgba(123, 31, 162, 0.1)',
+                    tension: 0.4,
+                    fill: true
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        display: true
+                    }
+                }
+            }
+        });
+    }
+
+    initializeProductCharts() {
+        const ctx = document.getElementById('products-comparison-chart');
+        if (!ctx) return;
+
+        const myProducts = PRODUCTS.filter(p => p.laboratory === this.currentLaboratory);
+        const salesData = myProducts.map(product => {
+            const sales = ANALYTICS_DATA.salesByProduct.find(s => s.productId === product.id);
+            return {
+                name: product.name,
+                sales: sales ? sales.sales : 0,
+                revenue: sales ? sales.revenue : 0
+            };
+        });
+
+        new Chart(ctx, {
+            type: 'bar',
+            data: {
+                labels: salesData.map(d => d.name),
+                datasets: [{
+                    label: 'Ventes (unités)',
+                    data: salesData.map(d => d.sales),
+                    backgroundColor: '#7B1FA2',
+                    yAxisID: 'y'
+                }, {
+                    label: 'Revenue (€)',
+                    data: salesData.map(d => d.revenue),
+                    backgroundColor: '#4CAF50',
+                    yAxisID: 'y1'
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    y: {
+                        type: 'linear',
+                        position: 'left'
+                    },
+                    y1: {
+                        type: 'linear',
+                        position: 'right',
+                        grid: {
+                            drawOnChartArea: false
+                        }
+                    }
+                }
+            }
+        });
+    }
+
+    initializeAnalyticsCharts() {
+        // Market trends chart
+        const trendsCtx = document.getElementById('market-trends-chart');
+        if (trendsCtx) {
+            new Chart(trendsCtx, {
+                type: 'line',
+                data: {
+                    labels: ['S1', 'S2', 'S3', 'S4', 'S5', 'S6', 'S7', 'S8'],
+                    datasets: [{
+                        label: 'Ventes hebdomadaires',
+                        data: [850, 920, 880, 1050, 1120, 1080, 1200, 1150],
+                        borderColor: '#7B1FA2',
+                        tension: 0.4
+                    }, {
+                        label: 'Moyenne marché',
+                        data: [800, 850, 820, 900, 950, 920, 980, 960],
+                        borderColor: '#FF9800',
+                        tension: 0.4,
+                        borderDash: [5, 5]
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false
+                }
+            });
+        }
+
+        // Market share chart
+        const shareCtx = document.getElementById('market-share-chart');
+        if (shareCtx) {
+            new Chart(shareCtx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Antidouleur', 'Vitamines', 'Digestif', 'Respiratoire', 'Dermatologie'],
+                    datasets: [{
+                        data: [35, 25, 15, 15, 10],
+                        backgroundColor: ['#7B1FA2', '#4CAF50', '#2196F3', '#FF9800', '#F44336']
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false
+                }
+            });
+        }
+
+        // Stock forecast chart
+        const forecastCtx = document.getElementById('stock-forecast-chart');
+        if (forecastCtx) {
+            new Chart(forecastCtx, {
+                type: 'line',
+                data: {
+                    labels: ['Aujourd\'hui', 'J+7', 'J+14', 'J+21', 'J+28'],
+                    datasets: [{
+                        label: 'Stock prévu',
+                        data: [2800, 2400, 2100, 1850, 1600],
+                        borderColor: '#7B1FA2',
+                        backgroundColor: 'rgba(123, 31, 162, 0.1)',
+                        tension: 0.4,
+                        fill: true
+                    }, {
+                        label: 'Seuil critique',
+                        data: [1500, 1500, 1500, 1500, 1500],
+                        borderColor: '#F44336',
+                        borderDash: [5, 5],
+                        pointRadius: 0
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false
+                }
+            });
+        }
+    }
+
+    createCampaignForZone(zone) {
+        this.showNotification(`Nouvelle campagne créée pour la zone ${zone}`, 'success');
+    }
+
+    createCampaignForProduct(productId) {
+        const product = PRODUCTS.find(p => p.id === productId);
+        this.showNotification(`Campagne boost créée pour ${product.name}`, 'success');
+    }
+
+    createNewCampaign() {
+        this.showNotification('Fonctionnalité de création de campagne à venir', 'info');
+    }
+
+    startCampaign(campaignId) {
+        const campaign = CAMPAIGNS.find(c => c.id === campaignId);
+        if (campaign) {
+            campaign.status = 'active';
+            this.showSection('campaigns');
+            this.showNotification('Campagne démarrée avec succès', 'success');
+        }
+    }
+
+    pauseCampaign(campaignId) {
+        this.showNotification('Campagne mise en pause', 'success');
+    }
+
+    viewCampaignDetails(campaignId) {
+        this.showNotification('Analytics détaillées de la campagne', 'info');
+    }
+
+    viewProductAnalytics(productId) {
+        const product = PRODUCTS.find(p => p.id === productId);
+        this.showNotification(`Analytics détaillées pour ${product.name}`, 'info');
+    }
+
+    refreshData() {
+        const btn = document.getElementById('refresh-data-btn');
+        const originalHTML = btn.innerHTML;
+        
+        btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> <span>Actualisation...</span>';
+        btn.disabled = true;
+
+        setTimeout(() => {
+            btn.innerHTML = originalHTML;
+            btn.disabled = false;
+            this.showNotification('Données actualisées', 'success');
+            this.showSection(this.currentSection);
+        }, 1500);
+    }
+
+    showNotification(message, type = 'info') {
+        const notification = document.createElement('div');
+        notification.className = `notification notification-${type}`;
+        notification.innerHTML = `
+            <i class="fas fa-${type === 'success' ? 'check-circle' : 'info-circle'}"></i>
+            <span>${message}</span>
+        `;
+        
+        document.body.appendChild(notification);
+        
+        setTimeout(() => {
+            notification.style.opacity = '0';
+            setTimeout(() => notification.remove(), 300);
+        }, 3000);
+    }
+}
+
+// Instance globale
+const laboratoryInterface = new LaboratoryInterface();// ============================================
+// SCRIPT PRINCIPAL
+// ============================================
+
+// État global de l'application
+const AppState = {
+    currentInterface: null,
+    initialized: false
+};
+
+// Fonction pour sélectionner une interface
+function selectInterface(interfaceType) {
+    // Cacher toutes les interfaces
+    document.getElementById('interface-selector').style.display = 'none';
+    document.getElementById('consumer-interface').style.display = 'none';
+    document.getElementById('pharmacy-interface').style.display = 'none';
+    document.getElementById('laboratory-interface').style.display = 'none';
+
+    // Afficher l'interface sélectionnée
+    if (interfaceType === 'selector') {
+        document.getElementById('interface-selector').style.display = 'flex';
+        AppState.currentInterface = null;
+    } else if (interfaceType === 'consumer') {
+        document.getElementById('consumer-interface').style.display = 'block';
+        AppState.currentInterface = 'consumer';
+        if (!AppState.initialized) {
+            consumerInterface.init();
+            AppState.initialized = true;
+        }
+    } else if (interfaceType === 'pharmacy') {
+        document.getElementById('pharmacy-interface').style.display = 'block';
+        AppState.currentInterface = 'pharmacy';
+        pharmacyInterface.init();
+    } else if (interfaceType === 'laboratory') {
+        document.getElementById('laboratory-interface').style.display = 'block';
+        AppState.currentInterface = 'laboratory';
+        laboratoryInterface.init();
+    }
+}
+
+// Gestion des modals
+function setupModals() {
+    const modals = document.querySelectorAll('.modal');
+    const closeButtons = document.querySelectorAll('.close-modal');
+
+    // Fermer au clic sur le bouton X
+    closeButtons.forEach(btn => {
+        btn.addEventListener('click', function() {
+            this.closest('.modal').style.display = 'none';
+        });
+    });
+
+    // Fermer au clic à l'extérieur du modal
+    window.addEventListener('click', function(event) {
+        modals.forEach(modal => {
+            if (event.target === modal) {
+                modal.style.display = 'none';
+            }
+        });
+    });
+
+    // Fermer avec la touche Échap
+    document.addEventListener('keydown', function(event) {
+        if (event.key === 'Escape') {
+            modals.forEach(modal => {
+                modal.style.display = 'none';
+            });
+        }
+    });
+}
+
+// Initialisation au chargement du DOM
+document.addEventListener('DOMContentLoaded', function() {
+    console.log('🚀 PocketPharma/Offisanté - Marketplace OTC Demo');
+    console.log('📦 Version: 1.0.0 (Demo)');
+    console.log('🎯 Mode: Démonstration avec données simulées');
+    
+    // Afficher le sélecteur d'interface par défaut
+    selectInterface('selector');
+    
+    // Configurer les modals
+    setupModals();
+    
+    // Message de bienvenue
+    console.log('%c👋 Bienvenue sur la démo PocketPharma/Offisanté!', 'color: #0066CC; font-size: 16px; font-weight: bold;');
+    console.log('%cℹ️ Cette démo contient des données fictives réalistes pour présentation.', 'color: #666; font-size: 12px;');
+    console.log('%c✨ Explorez les 3 interfaces:', 'color: #00C853; font-size: 14px; font-weight: bold;');
+    console.log('  📱 Interface Consommateur - Recherche et Click & Collect');
+    console.log('  🏥 Dashboard Pharmacie - Gestion stock et commandes');
+    console.log('  🧪 Dashboard Laboratoire - Analytics et campagnes marketing');
+});
+
+// Fonctions utilitaires globales
+window.PocketPharma = {
+    version: '1.0.0',
+    mode: 'demo',
+    
+    // Obtenir les statistiques globales
+    getGlobalStats: function() {
+        return {
+            totalPharmacies: PHARMACIES.length,
+            totalProducts: PRODUCTS.length,
+            totalOrders: ORDERS.length,
+            activeCampaigns: CAMPAIGNS.filter(c => c.status === 'active').length,
+            totalStock: PRODUCTS.reduce((sum, product) => {
+                return sum + product.stock.reduce((s, st) => s + st.quantity, 0);
+            }, 0)
+        };
+    },
+    
+    // Obtenir toutes les données (pour debug/export)
+    getAllData: function() {
+        return {
+            pharmacies: PHARMACIES,
+            products: PRODUCTS,
+            orders: ORDERS,
+            campaigns: CAMPAIGNS,
+            analytics: ANALYTICS_DATA
+        };
+    },
+    
+    // Réinitialiser les données de demo
+    resetDemoData: function() {
+        location.reload();
+    },
+    
+    // Log les statistiques
+    logStats: function() {
+        const stats = this.getGlobalStats();
+        console.table(stats);
+    }
+};
+
+// Ajouter un message dans la console pour les curieux
+console.log('%c🔧 API PocketPharma disponible:', 'color: #FF9800; font-size: 14px; font-weight: bold;');
+console.log('  PocketPharma.getGlobalStats() - Statistiques globales');
+console.log('  PocketPharma.getAllData() - Toutes les données');
+console.log('  PocketPharma.logStats() - Afficher les stats');
+console.log('  PocketPharma.resetDemoData() - Réinitialiser la démo');
+
+// Gestion des erreurs globales
+window.addEventListener('error', function(event) {
+    console.error('❌ Erreur détectée:', event.error);
+});
+
+// Performance monitoring (optionnel en production)
+if ('performance' in window) {
+    window.addEventListener('load', function() {
+        setTimeout(function() {
+            const perfData = window.performance.timing;
+            const pageLoadTime = perfData.loadEventEnd - perfData.navigationStart;
+            console.log(`⚡ Page chargée en ${pageLoadTime}ms`);
+        }, 0);
+    });
+}    </script>
+</body>
+</html>
